@@ -46,3 +46,19 @@ RINM record byte 8 holds a little-endian uint32 compressed length. Subtracting i
 |oem_std5_kia.npkg|8246|5|105|8136|
 
 No decoded images were retained. This identifies navigation graphics and does not establish camera signal format, panel resolution or amplifier control.
+
+## Package boundaries and ConB v2
+
+Run python3 -I -B analysis/evidence/package_check.py PACKAGE_ROOT from the repository root.
+WSL2 verified lengths and unsigned CRC32 against Optima_WGN_PHEV_MY_17_EU.ver for ten files. This checks consistency only. No signatures were authenticated.
+
+- CAVNEU_K/upgrade.lgk CRC32 df8237be. A streaming scan including block boundaries found zero exact matches for the G40 libraries' 32-byte common prefix. Wrapped content remains possible.
+- HKMC_Navi_LCN.apk has expected size zero. It provides no Android manifest or code.
+- BIN/G40 and BIN/G45 libExSLAndroidJNI.enc and libExSLNavi.enc are 485024 and 48849232 bytes. Both lengths are multiples of 16. The two G40 files first differ at zero-based offset 32. Each .sign file is 256 bytes. These observations and the optional Rijndael notice in Text.Info/COPYRIGHT.TXT cannot identify a cipher, signature scheme or CPU.
+
+All 145 BIN/Config/**/*.bin files parse as ConB v2. Little-endian uint32 fields at 8, 12 and 16 give total bytes, non-root record count and string storage units. At offset 32 each record starts with four uint16 fields. The first two specify key and value lengths in UTF-16LE units. Each nonempty string has a trailing zero unit. The last two fields sum to an apparent child count. All 73545 records including roots satisfy tree balance, exact end offsets and string terminators.
+
+- BIN/Config/PRM6/EUR/SoundCodeGenConfig.bin contains sound_output_type 3 in language settings. No mapping to a physical output is established.
+- EUR/NaviLifecycle.bin includes navigation component labels for route and positioning. No vehicle shutdown timing is established.
+- PRM6/NAM/TpegCamera.bin references a North American speed-camera map. It is unrelated to rear video.
+- No exact case-insensitive key matched spdif, canbus, amplifier, ignition, rear_camera, android_auto, usb or acc. Other names and other packages remain possible.

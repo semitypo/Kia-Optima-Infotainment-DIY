@@ -11,3 +11,4 @@
 !/analysis/evidence/lgk_scan.json
 !/analysis/evidence/resources_scan.json
 !/analysis/evidence/rinm.py
+!/analysis/evidence/package_check.py
