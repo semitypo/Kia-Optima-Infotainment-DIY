@@ -62,3 +62,78 @@ All 145 BIN/Config/**/*.bin files parse as ConB v2. Little-endian uint32 fields 
 - EUR/NaviLifecycle.bin includes navigation component labels for route and positioning. No vehicle shutdown timing is established.
 - PRM6/NAM/TpegCamera.bin references a North American speed-camera map. It is unrelated to rear video.
 - No exact case-insensitive key matched spdif, canbus, amplifier, ignition, rear_camera, android_auto, usb or acc. Other names and other packages remain possible.
+
+## Multi-region comparison and interface evidence
+
+Run `python3 -I -B analysis/evidence/variant_compare.py PACKAGE_ROOT` from the repository root.
+Offsets below are decimal, zero-based file positions. Results apply to the downloaded update.
+
+### Which Optima profiles are comparable?
+
+The G40 and G45 copies of `oem_variant_resource.npkg` match byte for byte. All 25 directory
+entries decode to JSON after Base64 decoding. Nine vehicle lists contain 206 region and
+vehicle pairs, ten blocks carry label mappings and six contain regional settings.
+
+|Block / byte|Region|Profile|Platform|
+|---|---|---|---|
+|5 / 40072|EUR|JFPHEV|ECN-LGE|
+|5 / 40072|EUR|JF17|ECN-LGE|
+|5 / 40072|EUR|JF, JFPE, JFPEPHEV|STD5-LGE|
+|18 / 227676|NAM|JFPHEV19, JFPEPHEV|STD5-MOBIS|
+
+The best profile for this investigation is EUR JFPHEV. The update does not prove which
+profile the installed unit selects at runtime. JF17 differs in VehicleCode, FuelType,
+ECOVersion, ClusterType and ISLAType. Treat North American listings and the European
+facelift as separate fitment cases. A shared tag alone cannot confirm a harness.
+
+All 41 European profiles and 196 of 206 profiles worldwide share CANVersion 2 and
+CCANSupport No. Neither field distinguishes the amplifier interface or specifies CAN
+bitrate. The other combinations are 2/Yes (6) and 3/No (4). EUR JFPHEV uses HEV,
+ECOVersion 1.0, GPS/DR, ClusterType N/A and ClusterAdvancedTBTSupport No. These
+navigation fields leave energy display, charging controls and physical inputs open.
+
+### Audio and camera findings
+
+Block 7 at byte 85692 declares EUR regional defaults. All six regions share 800 x 480
+front and rear session windows, volume limits 0 to 45, defaultQuiteModeVolume 7
+(spelling in file) and defaultTalkModeVolume 20. These are shared settings. Do not
+derive panel resolution, camera video format or D4300 commands from them.
+
+In both G40 PRNM files the RSNM0001 section points to a byte-identical 19295-byte
+dMiN table at section-relative fields 32 and 36. It starts at file offset 34290706
+in oem_std5_ecn_kmc.npkg and 36558000 in oem_std5_kia.npkg. The 16-byte header
+contains five counts (108, 282, 148, 141, 13) matching 692 terminated UTF-8 entries.
+
+|ECN byte|Entry|Interpretation|
+|---|---|---|
+|34293244|Setting_GuideVolumeMute|Guidance UI|
+|34293268|Setting_EffectVolumeMute|Effect UI|
+|34293293|Setting_VolumePriority|Volume priority UI|
+|34295740|mapVehicleSpeedVisible|Map visibility, speed source unknown|
+|34300930|rgCameraGuidanceSpeedLimitType|Speed warning context|
+|34308914|chargerType|Charger UI, no charging control established|
+
+All 11 WAV files under DATA/NATION/EUR/RES/SOUND have one channel, 16 bits and
+22050 Hz. The playback link to the factory amplifier remains unknown.
+DATA/NATION/EUR/SEARCH/EVInfo.json lists EV level, EV type and hydrogen pressure
+filters. No vehicle-specific charging protocol was identified here.
+
+### Bounded zlib verification
+
+Run `python3 -I -B analysis/evidence/zlib_probe.py PACKAGE_ROOT`. The scanner tests
+all byte offsets for dictionary-free zlib headers with DEFLATE, validates stream end
+and checksum, and caps compressed input and decoded output at 4 MiB each per candidate.
+No decoded files are saved. Synthetic streams beginning one byte before, at and one
+byte after the read boundary passed. Corrupt checksums at all three positions failed.
+
+|File|Candidate headers|Validated streams|
+|---|---:|---:|
+|BIN/G40/oem_std5_ecn_kmc.npkg|20165|7662|
+|BIN/G40/libExSLAndroidJNI.enc|250|0|
+|BIN/G40/libExSLNavi.enc|23829|0|
+|CAVNEU_K/upgrade.lgk|517423|0|
+
+The positive control total matches 7391 images plus 271 layout records. No valid
+standalone zlib streams were detected in the other three files under these conditions.
+This test cannot exclude raw DEFLATE, dictionary compression, other containers or
+encryption. CPU, OS, power routines and driver implementations remain unresolved.

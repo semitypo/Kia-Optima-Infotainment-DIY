@@ -12,3 +12,5 @@
 !/analysis/evidence/resources_scan.json
 !/analysis/evidence/rinm.py
 !/analysis/evidence/package_check.py
+!/analysis/evidence/variant_compare.py
+!/analysis/evidence/zlib_probe.py
