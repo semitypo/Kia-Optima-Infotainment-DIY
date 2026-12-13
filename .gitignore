@@ -1,0 +1,13 @@
+# Default deny. Review new public files individually.
+*
+!/.gitignore
+!/README.md
+!/analysis/
+!/analysis/DEEP_SCAN.md
+!/analysis/evidence/
+!/analysis/evidence/lgk_scan.py
+!/analysis/evidence/resources_scan.py
+!/analysis/evidence/wsl_check.py
+!/analysis/evidence/lgk_scan.json
+!/analysis/evidence/resources_scan.json
+!/analysis/evidence/rinm.py

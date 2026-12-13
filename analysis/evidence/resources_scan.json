@@ -1,0 +1,243 @@
+{
+  "libExSLAndroidJNI.enc": {
+    "sha": "f784ba814af334e4e5705c168257100afd16f130d3439636984400df2b95b9cd",
+    "same_G45": true
+  },
+  "libExSLAndroidJNI.sign": {
+    "sha": "5b2fe5e9ff7e7fb3837b6316d12f9721de582a3a103bc966998dd5d01e497a8e",
+    "same_G45": true
+  },
+  "libExSLNavi.enc": {
+    "sha": "293165b6b03f6d89b4333021089a08b700994c7034a9724ab18ee2b1acd08da4",
+    "same_G45": true
+  },
+  "libExSLNavi.sign": {
+    "sha": "a0859442dce7bd309b2f5feb7bafe93efdafbe7df16d58bcb139909908d13b96",
+    "same_G45": true
+  },
+  "Navi_Version_New.txt": {
+    "sha": "99e83c357b25bd46dbef485651e491d21ed900bc88cef3298269ce45b9e1a64b",
+    "same_G45": false
+  },
+  "oem_std5_ecn_kmc.npkg": {
+    "sha": "e94539ef2e8970dff663f7a2688573afdd4b40641b8e0e104b046e05faf9b61b",
+    "same_G45": false,
+    "RINM0001": {
+      "offset": 68,
+      "size": 28214431,
+      "body": "ebb2c606d3e3b198bc460e8493d966d750a1502e3a2933c0877671c0f29b89d1",
+      "count": 7393,
+      "valid": 747,
+      "dims": [
+        [
+          "(70, 34)",
+          111
+        ],
+        [
+          "(32, 42)",
+          79
+        ],
+        [
+          "(34, 84)",
+          45
+        ],
+        [
+          "(9, 6)",
+          40
+        ],
+        [
+          "(32, 32)",
+          38
+        ]
+      ]
+    },
+    "RLNM0001": {
+      "offset": 28214499,
+      "size": 5023724,
+      "body": "5c8927ff62d4a294a9561f3d78048900b84efb2e4d277f5526b7ba700faf8665",
+      "count": 23,
+      "labels": {
+        "charging": 134,
+        "USB": 981,
+        "battery": 16,
+        "volume": 51
+      },
+      "valid": 99728,
+      "total": 99728
+    },
+    "RSNM0001": {
+      "offset": 33238223,
+      "size": 1071778,
+      "body": "ebc2419c22a5c047cac4616c3bd80694f84978173d1a379e57ccbcc881c84866",
+      "count": 271,
+      "valid": 271,
+      "dims": [
+        [
+          "(800, 425)",
+          74
+        ],
+        [
+          "(800, 480)",
+          69
+        ],
+        [
+          "(800, 308)",
+          36
+        ],
+        [
+          "(511, 370)",
+          25
+        ],
+        [
+          "(443, 370)",
+          8
+        ]
+      ]
+    }
+  },
+  "oem_std5_kia.npkg": {
+    "sha": "51c01f89d76b7c45ad57e9ff29a3b8653821fd060f9ec9c104246b893fa3c216",
+    "same_G45": false,
+    "RINM0001": {
+      "offset": 68,
+      "size": 30487552,
+      "body": "430d589f484d3b2cadbf43aa29bb8e451ff4c492460b695cd5acd655cff62657",
+      "count": 8246,
+      "valid": 826,
+      "dims": [
+        [
+          "(70, 34)",
+          111
+        ],
+        [
+          "(32, 42)",
+          79
+        ],
+        [
+          "(34, 84)",
+          45
+        ],
+        [
+          "(9, 6)",
+          40
+        ],
+        [
+          "(32, 32)",
+          39
+        ]
+      ]
+    },
+    "RLNM0001": {
+      "offset": 30487620,
+      "size": 5023724,
+      "body": "5c8927ff62d4a294a9561f3d78048900b84efb2e4d277f5526b7ba700faf8665",
+      "count": 23,
+      "labels": {
+        "charging": 134,
+        "USB": 981,
+        "battery": 16,
+        "volume": 51
+      },
+      "valid": 99728,
+      "total": 99728
+    },
+    "RSNM0001": {
+      "offset": 35511344,
+      "size": 1065951,
+      "body": "00bf2b1b3130122713a6fdcdb51c6b064cf1ea8c14c420949e7708b4df440212",
+      "count": 271,
+      "valid": 271,
+      "dims": [
+        [
+          "(800, 425)",
+          74
+        ],
+        [
+          "(800, 480)",
+          69
+        ],
+        [
+          "(800, 308)",
+          36
+        ],
+        [
+          "(511, 370)",
+          25
+        ],
+        [
+          "(443, 370)",
+          8
+        ]
+      ]
+    }
+  },
+  "oem_variant_resource.npkg": {
+    "sha": "8c246a636a3cac807a8195456925d0154c80f598ab709f053282f9a3c43095ae",
+    "same_G45": true,
+    "5": [
+      "MCOLS_VERSION",
+      "CAR_LIST"
+    ],
+    "related": [
+      "AEEV",
+      "AEHEV",
+      "AEPHEV",
+      "DEHEV",
+      "DEHEV18",
+      "DEPHEV",
+      "FB",
+      "HC",
+      "HC20",
+      "IA",
+      "JA",
+      "JD17",
+      "JF17",
+      "JFPHEV",
+      "PD",
+      "PS",
+      "QL17",
+      "RP",
+      "VF17MY",
+      "YB",
+      "YBCUV"
+    ],
+    "diff": {
+      "Label": [
+        "\uc804\uc218\uac80\uc0ac(Variant)",
+        "None"
+      ],
+      "Platform": [
+        "ECN-LGE",
+        "STD5-LGE"
+      ],
+      "VehicleCode": [
+        "JFPHEV",
+        "JFPEPHEV"
+      ],
+      "ClusterType": [
+        "N/A",
+        "New"
+      ],
+      "STD5SubPlatform": [
+        "\uacbd\uc81c\ud615",
+        "\ud1b5\ud569\ud615"
+      ]
+    },
+    "6": [
+      "MetaInfo",
+      "Data"
+    ],
+    "7": [
+      "MetaInfo",
+      "System",
+      "Common",
+      "Map",
+      "Route",
+      "Guide",
+      "Search",
+      "Traffic",
+      "Setting",
+      "Engineer"
+    ]
+  }
+}
