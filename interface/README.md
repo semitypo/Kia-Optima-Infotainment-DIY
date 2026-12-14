@@ -301,3 +301,55 @@ another. A source with confirmed provenance remains essential.
 3. Keep the hardware design provisional pending those results. The reader
    only processes saved text. No vehicle transmissions or hardware tests
    were performed.
+
+## D4300 board photo review, 2026-12-14
+
+**Result.** A verified exterior label gives an additional search term,
+**2895269**. No matched open-board image was found with a readable input
+stage. Receiver identity, differential input swing, common-mode range and
+AC input impedance remain unknown.
+
+|Evidence|Observation|Limit|
+|---|---|---|
+|[eBay 277407001607](https://www.ebay.com/itm/277407001607), visual review of photos 1–4|Finned HARMAN housing, two adjacent connector sections, closed back with D5 sticker, and a label with KIA 96370-D4300, HARMAN and 2895269.|Neither D5 nor 2895269 is established as a PCB revision or receiver part number. No internal component markings are visible.|
+|[Swedish dismantler SV-L617314](https://laga.se/visa-produkt?part=SV-L617314), indexed catalogue text|Lists 2895269 as article number with 96370D4300 as original number.|Supports the label reading. No circuit details.|
+|[Secondary catalogue](https://www.ebay.com/p/11060120087)|Also indexes 4912980E, 29461369 and 2614723.|Search leads only. No confirmed board interchangeability.|
+|[AMP Performance repair listing](https://amp-performance.de/en/Hyundai-Santa-Fe-JBL-Amplifier.html) and [example gallery](https://amp-performance.de/en/photos-of-repair-examples.html)|The repair listing explicitly includes both 96370-D4300 and 96370-D4200. No D4300-labelled board could be identified in the public examples reviewed.|Shared repair service does not establish a common receiver or termination.|
+
+Searches combined the part numbers above with Optima JF, Kia K5, Harman,
+PCB, teardown, amplifier repair, Platine, naprawa, płytka, плата and 분해.
+Some product galleries were inaccessible. Generic BMW Harman Logic7 images
+and other Hyundai/Kia amplifiers were excluded. No third-party photos are
+redistributed.
+
+### What would resolve the electrical questions
+
+Ask for existing photos of the same unit's label and both board faces,
+including a legible close-up of the input connector, nearby small components,
+IC markings and board revision. Trace the pair through protection, coupling,
+termination and any line receiver to the digital decoder. The decoder may be
+inside a DSP. The IC input rating alone cannot specify the connector voltage
+or impedance. A schematic with component values or a documented impedance
+measurement over the relevant frequency band is needed to establish the load.
+A loaded differential waveform should state the measurement point, load,
+peak-to-peak voltage and common-mode level. It describes an operating point,
+not the full acceptance range.
+
+### Unsent technical enquiry for the German repair specialist
+
+Betreff – Technische Anfrage zum Harman 96370-D4300 / 2895269
+
+Guten Tag,
+
+wir möchten den Originalverstärker eines Kia Optima Sportswagon PHEV
+(Modelljahr 2018) beim Radiowechsel weiterverwenden. Haben Sie bereits
+Fotos der Platine eines 96370-D4300, auf denen die Bestückung am
+S/PDIF-Eingang und die IC-Beschriftungen erkennbar sind? Können Sie den
+Empfängerbaustein, die differentielle Eingangsimpedanz und den üblichen
+Signalpegel in Vss zwischen Hi und Lo unter Last bestätigen? Auch ein
+vorhandenes Oszillogramm mit Messbedingungen wäre hilfreich.
+
+Wir suchen ausschließlich bereits vorliegende, kostenfrei mitteilbare
+Informationen. Bitte keine kostenpflichtigen Arbeiten durchführen.
+
+Vielen Dank!
