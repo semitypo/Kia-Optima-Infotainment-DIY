@@ -60,6 +60,27 @@ reach it. Verify independently how the receiver handles mute and gain. Two
 stereo channels alone cannot carry independent front/rear levels. Whether
 the original amplifier could apply its own fader remains an open question.
 
+**Preferred candidate for a future bench experiment, 2026-12-14.**
+TI lists the [PCM9211](https://www.ti.com/product/PCM9211) as active. Its
+[datasheet, pp. 41, 46 and 93](https://www.ti.com/lit/ds/symlink/pcm9211.pdf#page=93)
+documents an integrated stereo ADC and digital transmitter. Both transmitter
+clock and audio source can select the ADC. The reset source is AUXIN1, so a
+generic board using this chip needs verified routing and configuration.
+The TXOUT function supplies a biphase signal. The correct electrical output
+stage for the D4300 is still unknown. No direct vehicle connection is specified.
+
+[DigiKey Finland](https://www.digikey.fi/en/products/detail/texas-instruments/PCM9211PTR/2351721)
+listed a single PCM9211PTR at EUR 3.02 before VAT in an indexed price snapshot.
+Recheck at purchase time. This covers the IC alone. A working interface would
+also need a board, clock, power conditioning, input and output stages, controller,
+connectors, harness, assembly, testing and shipping. No order has been placed.
+
+**Earlier timing comparison only.** TI flags both [DIT4192IPW and DIT4192IPWR](https://www.ti.com/product/DIT4192/part-details/DIT4192IPW)
+as Last Time Buy. The [DIT4096](https://www.ti.com/product/DIT4096) has the same
+status. Avoid basing a new design on either family. The calculations below
+describe the original two-chip example only. Recalculate levels and clocks
+separately for any PCM9211 board.
+
 **Component feasibility on paper.** A [TI PCM1808 ADC, pp. 4, 14 and 16](https://www.ti.com/lit/ds/symlink/pcm1808.pdf)
 and a [TI DIT4192 transmitter, pp. 5–8](https://www.ti.com/lit/ds/symlink/dit4192.pdf)
 have a common serial audio format. The following timing is a proposed test,

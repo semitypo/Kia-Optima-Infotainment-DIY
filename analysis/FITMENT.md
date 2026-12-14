@@ -10,6 +10,38 @@ this LG and D4300 combination, retained PHEV functions and a delivered total
 of EUR 200 or less to Finland. This is a limit of the evidence, not a claim
 that no such product exists.
 
+## Build or buy under the EUR 200 ceiling
+
+Buy a complete, proven Android receiver and vehicle interface together if the
+supplier can demonstrate the features below. Keep the software, test bench and
+log analysis in this project. A custom audio board is a fallback for a verified
+gap. Developing a whole Android head unit adds display, processor, storage,
+radio, power and integration costs before the original amplifier is addressed.
+
+These are spending limits for comparing quotes, not retail price predictions.
+
+|Receiver and trim, delivered including tax|Left for all other parts and charges|
+|---:|---:|
+|EUR 140|EUR 60|
+|EUR 160|EUR 40|
+|EUR 180|EUR 20|
+
+Count the harness, amplifier interface, camera conversion, steering controls,
+antenna and USB adapters and any additional taxes or shipping once. A single
+all-inclusive quote avoids guessing which accessories a listing includes.
+The supplied AliExpress screenshot shows EUR 217.45 for 8/128 GB. Even if the
+EUR 15 coupon applies in full, EUR 202.45 exceeds the cap before extras.
+A current delivered quote could not be verified.
+
+First request a demonstration of the exact 96560-A8970WK and 96370-D4300
+combination, including the harness and decoder labels. A listing mentioning
+K5, Optima or CAN alone cannot close this gap. The [Raise guide](https://manuals.plus/ae/1005009220709427)
+explicitly excludes cables. Do not buy loose boxes based on model years alone.
+If the supplier cannot demonstrate amplifier control and normal vehicle sleep,
+keep the purchase on hold. The [custom audio candidate](../interface/README.md#analogue-source-option-for-the-bench)
+only addresses signal conversion. Its component price cannot establish a
+complete hardware budget.
+
 ## What the sources establish
 
 - [Kia European update matrix](https://update.kia.com/EU/EN/updateNoticeView/software-version)
