@@ -95,7 +95,7 @@ Do not promise a new receiver will fix an upstream video or USB fault.
 
 |Candidate|What is documented|Remaining issue|
 |---|---|---|
-|[Raise RZ-HYK73 + RZ-HYK64](https://manuals.plus/ae/1005009220709427)|Secondary guide lists amplified Optima 2017-21. Separate CAN and audio boxes with analogue stereo input and paired digital output.|First enquiry. Guide excludes cables. Require an exact populated harness, compatible Android MCU and evidence for LG plus D4300.|
+|[Raise RZ-HYK73 + RZ-HYK64](https://manuals.plus/ae/1005009220709427)|Secondary guide lists amplified Optima 2017-21. Separate CAN and audio boxes with analogue stereo input and paired digital output.|[Module review](../interface/RAISE.md). HYK64 standalone operation and HYK73 fit remain unverified. Guide excludes cables. Require an exact populated harness, compatible Android MCU and evidence for LG plus D4300.|
 |[Hiworld HYT2.20, TEYES 1875 B](https://teyes-market.ru/instrukcii-spravki/instrukcii/teyes-kia-optima-jf-komplekt-kamera/)|A JF retailer identifies this marking on one kit. Its amplifier reference is D4200.|Request kit label, both connector faces and D4300 validation.|
 |[HYF2.20](https://manuals.plus/ae/1005008891035258)|Secondary guide claims integrated CAN and S/PDIF and lists Optima from 2018.|Different model code from HYT2.20. No documented interchangeability or pre-facelift wagon test.|
 |[InCarTec 23-235](https://incartec.co.uk/product/Hyundai-and-Kia-Amplifier-Retention-Interface-2012-onwards-23-235)|Optima fitment listed for TF 2010-15.|Exclude from JF shortlist.|

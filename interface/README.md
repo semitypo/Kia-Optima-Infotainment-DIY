@@ -353,3 +353,7 @@ Wir suchen ausschließlich bereits vorliegende, kostenfrei mitteilbare
 Informationen. Bitte keine kostenpflichtigen Arbeiten durchführen.
 
 Vielen Dank!
+
+## Raise integration options
+
+[HYK64 audio conversion and HYK73 control interface](RAISE.md) covers the evidence for using each box, electrical unknowns and an isolated supplier test.

@@ -24,3 +24,5 @@
 !/interface/bench.test.js
 !/interface/audio-trace.js
 !/interface/audio-trace.test.js
+
+!/interface/RAISE.md
