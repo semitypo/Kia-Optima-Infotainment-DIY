@@ -14,3 +14,4 @@
 !/analysis/evidence/package_check.py
 !/analysis/evidence/variant_compare.py
 !/analysis/evidence/zlib_probe.py
+!/analysis/FITMENT.md
