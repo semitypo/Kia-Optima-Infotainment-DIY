@@ -3,8 +3,13 @@
 The objective is a reusable interface between an Android receiver and the original
 vehicle electronics. This first implementation is an offline JavaScript model.
 There is no physical I/O, CAN socket, Android service, video feed or audio conversion.
-Open index.html locally next to bridge.js. Select **Toista kameravika**, then
-**Videokuva** to simulate recovery while reverse remains selected.
+Open index.html locally next to bridge.js. Choose **Suomi** or **English** at any time. Finnish is the default.
+The browser remembers only the language if local storage is available.
+Switching languages translates the event history without replaying inputs.
+The raw JSON and Android key names stay unchanged.
+
+- **Suomi** — Valitse **Toista kameravika** ja sitten **Videokuva**. Kuvan pitäisi palautua peruutuspyynnön pysyessä aktiivisena.
+- **English** — Select **Simulate camera fault**, then **Video signal**. Video should return while reverse remains selected.
 
 ## Division of work
 
@@ -20,6 +25,23 @@ A commercial harness or converter could supply individual physical functions. No
 receiver, MCU, USB protocol or specific adapter has been selected. The total hardware
 budget remains EUR 200. No vehicle transmissions, security system integration or
 in-car testing are authorized by this prototype.
+
+## USB audio feasibility for our interface
+
+A possible bench source is a USB audio peripheral based on the TI PCM2903C.
+This is a candidate for the digital audio stream only. It has no evidence of
+compatibility with the electrical input or controls of the Kia amplifier.
+
+|Boundary|Evidence|What still needs to be established|
+|---|---|---|
+|Android to USB|[Android USB audio, host mode and OEM requirements](https://source.android.com/docs/core/audio/usb) include 16-bit stereo at 32, 44.1 and 48 kHz.|Confirm USB host audio support and routing on the exact receiver. Check media, radio, calls, prompts and Android Auto separately, including simultaneous phone use.|
+|USB to digital audio|[TI PCM2903C datasheet](https://www.ti.com/lit/ds/symlink/pcm2903c.pdf), pp. 4 and 17, documents S/PDIF on DOUT and the same three 16-bit stereo rates.|Start with 48 kHz stereo as a bench test choice. The chip has a single DOUT pin. Vehicle line levels, possible differential signalling, impedance and accepted rates are unknown. No direct connection is specified.|
+|Digital audio to D4300|[Trioma Kantri-1 manual](https://trioma.ru/instructions/base/instruktsiya-k-audio-interfejsu-kantri-1/) identifies H1 as a replacement for Harman 96370-D4300.|That is the opposite direction to our project. Retaining the amplifier still requires evidence for wake, volume, mute and warning sounds.|
+
+For a future read-only adapter, distinguish USB device detection from evidence
+of digital audio at the output. Neither alone establishes amplifier readiness.
+Leave `digital` and `amplifier` unknown without separate evidence. A USB volume
+report cannot establish the D4300 volume. No part has been selected or ordered.
 
 ## Local event contract
 

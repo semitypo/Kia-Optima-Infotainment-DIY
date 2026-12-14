@@ -15,53 +15,125 @@ button:disabled,input:disabled{opacity:.42;cursor:default}button:hover:enabled{b
 button[aria-pressed=true],.demo{background:#71dfcb;color:#10273a}output{display:block;color:#a6f1e4;font-weight:600;min-height:52px;margin:10px 0}
 output[data-error=true]{color:#ffcb73}pre{overflow:auto;min-height:160px;font-size:13px;color:#b5eddb}
 input{width:100%;accent-color:#71dfcb}footer{margin-top:16px}
+nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+section{min-width:0}#events{white-space:pre-wrap;overflow-wrap:anywhere}
+button:focus-visible,input:focus-visible{outline:3px solid #ffcb73;outline-offset:3px}
 </style>
-<small>OPTIMA JF PHEV · SIMULAATIO 01</small>
-<h1>Rajapinnan testipenkki</h1>
-<p>Ei yhteyttä autoon. Kaikki havainnot ja painallukset ovat simuloituja.</p>
+<nav><small data-text="badge">OPTIMA JF PHEV · SIMULAATIO 01</small>
+<div><button data-locale="fi" lang="fi">Suomi</button>
+<button data-locale="en" lang="en">English</button></div></nav>
+<h1 data-text="title">Rajapinnan testipenkki</h1>
+<p data-text="intro">Ei yhteyttä autoon. Kaikki havainnot ja painallukset ovat simuloituja.</p>
 <header>
-<button id="demo" class="demo">Toista kameravika</button>
+<button id="demo" class="demo" data-text="demo">Toista kameravika</button>
 <button data-flag="acc">ACC</button>
-<button id="reset">Katkaise yhteys</button>
+<button id="reset" data-text="disconnect">Katkaise yhteys</button>
 <output id="power"></output>
 </header>
 <main>
 <section>
-<h2>Peruutuskamera</h2>
-<button data-flag="reverse">Peruutuspyyntö</button>
-<button data-flag="video">Videokuva</button>
+<h2 data-text="cameraTitle">Peruutuskamera</h2>
+<button data-flag="reverse" data-text="reverse">Peruutuspyyntö</button>
+<button data-flag="video" data-text="video">Videokuva</button>
 <output id="camera"></output>
-<p>Toista vika ja paina Videokuva. Kuva voi palautua ilman uutta peruutuspyyntöä.</p>
+<p data-text="cameraHelp">Toista vika ja paina Videokuva. Kuva voi palautua ilman uutta peruutuspyyntöä.</p>
 </section>
 <section>
-<h2>Vahvistin ja äänisignaali</h2>
-<button data-flag="amplifier">Vahvistin valmis</button>
-<button data-flag="digital">Digitaaliääni</button>
-<button data-flag="muted">Mykistys</button>
+<h2 data-text="audioTitle">Vahvistin ja äänisignaali</h2>
+<button data-flag="amplifier" data-text="amplifier">Vahvistin valmis</button>
+<button data-flag="digital" data-text="digital">Digitaaliääni</button>
+<button data-flag="muted" data-text="mute">Mykistys</button>
 <output id="audio"></output>
-<label>Androidin ilmoittama taso <span id="level"></span>
+<label><span data-text="volume">Androidin ilmoittama taso</span> <span id="level"></span>
 <input id="volume" type="range" min="0" max="100" value="0"></label>
-<p>Prosenttiasteikko kuuluu testiin. D4300:n säätötapa on avoin.</p>
+<p data-text="audioHelp">Prosenttiasteikko kuuluu testiin. D4300:n säätötapa on avoin.</p>
 </section>
 <section>
-<h2>Rattipainikkeet</h2>
-<button data-key="quieter">Ääni −</button>
-<button data-key="louder">Ääni +</button>
-<button data-key="previous">Edellinen</button>
-<button data-key="play">Toisto / tauko</button>
-<button data-key="next">Seuraava</button>
+<h2 data-text="button">Rattipainikkeet</h2>
+<button data-key="quieter" data-text="quieter">Ääni −</button>
+<button data-key="louder" data-text="louder">Ääni +</button>
+<button data-key="previous" data-text="previous">Edellinen</button>
+<button data-key="play" data-text="play">Toisto / tauko</button>
+<button data-key="next" data-text="next">Seuraava</button>
 <output id="key"></output>
-<p>Painallus tuottaa ehdotetun Android-näppäinkoodin. Äänitaso muuttuu vasta erillisestä palautetiedosta.</p>
+<p data-text="keyHelp">Painallus tuottaa ehdotetun Android-näppäinkoodin. Äänitaso muuttuu vasta erillisestä palautetiedosta.</p>
 </section>
-<section><h2>Viimeiset tapahtumat</h2><pre id="events"></pre></section>
+<section><h2 data-text="history">Viimeiset tapahtumat</h2><pre id="events"></pre></section>
 </main>
-<footer><details><summary>Rajapinnan viimeisin vastaus</summary><pre id="raw"></pre></details></footer>
+<footer><details><summary data-text="response">Rajapinnan viimeisin vastaus</summary><pre id="raw"></pre></details></footer>
 <script src="./bridge.js"></script>
 <script>
 const bridge=Optima.create(), el=id=>document.getElementById(id);
-const cameras={inactive:'Odottaa ACC-tilaa',unknown:'Peruutustila tuntematon',hidden:'Peruutus ei ole aktiivinen',waiting:'Peruutus havaittu, odotetaan videota',missing:'Peruutus havaittu, video puuttuu',visible:'Peruutus ja video havaittu'};
-const sounds={inactive:'Odottaa ACC-tilaa',amp_unconfirmed:'Vahvistimen valmius puuttuu',digital_unconfirmed:'Digitaalisignaalia ei ole vahvistettu',muted:'Mykistetty',level_unknown:'Äänitaso tuntematon',ready:'Äänipolun ehdot täyttyvät simulaatiossa'};
-let historyLines=[];
+const messages = {
+  badge: ["OPTIMA JF PHEV · SIMULAATIO 01", "OPTIMA JF PHEV · SIMULATION 01"],
+  title: ["Rajapinnan testipenkki", "Interface test bench"],
+  intro: ["Ei yhteyttä autoon. Kaikki havainnot ja painallukset ovat simuloituja.", "No vehicle connection. All signals and button presses are simulated."],
+  demo: ["Toista kameravika", "Simulate camera fault"],
+  disconnect: ["Katkaise yhteys", "Disconnect"],
+  cameraTitle: ["Peruutuskamera", "Rear camera"],
+  reverse: ["Peruutuspyyntö", "Reverse request"],
+  video: ["Videokuva", "Video signal"],
+  cameraHelp: ["Toista vika ja paina Videokuva. Kuva voi palautua ilman uutta peruutuspyyntöä.", "Simulate the fault and press Video signal. Video can return while reverse remains selected."],
+  audioTitle: ["Vahvistin ja äänisignaali", "Amplifier and audio signal"],
+  amplifier: ["Vahvistin valmis", "Amplifier ready"],
+  digital: ["Digitaaliääni", "Digital audio"],
+  mute: ["Mykistys", "Mute"],
+  volume: ["Androidin ilmoittama taso", "Volume reported by Android"],
+  audioHelp: ["Prosenttiasteikko kuuluu testiin. D4300:n säätötapa on avoin.", "Percentages are for simulation only. D4300 volume control is unverified."],
+  button: ["Rattipainikkeet", "Steering wheel buttons"],
+  quieter: ["Ääni −", "Volume −"],
+  louder: ["Ääni +", "Volume +"],
+  previous: ["Edellinen", "Previous"],
+  play: ["Toisto / tauko", "Play / pause"],
+  next: ["Seuraava", "Next"],
+  keyHelp: ["Painallus tuottaa ehdotetun Android-näppäinkoodin. Äänitaso muuttuu vasta erillisestä palautetiedosta.", "A press suggests an Android key code. Only separate volume feedback changes the level."],
+  history: ["Viimeiset tapahtumat", "Recent events"],
+  response: ["Rajapinnan viimeisin vastaus", "Latest interface response"],
+  acc: ["ACC", "ACC"],
+  on: ["päällä", "on"],
+  off: ["pois", "off"],
+  unknownLevel: ["tuntematon", "unknown"],
+  start: ["Aloita painamalla ACC tai toista kameravika.", "Press ACC or simulate a camera fault to begin."],
+  active: ["ACC aktiivinen", "ACC active"],
+  reset: ["ACC pois · edelliset tilat nollattu", "ACC off · session cleared"],
+  noKey: ["Ei uutta näppäintapahtumaa", "No new key event"],
+  inactive: ["Odottaa ACC-tilaa", "Waiting for ACC"],
+  unknown: ["Peruutustila tuntematon", "Reverse status unknown"],
+  hidden: ["Peruutus ei ole aktiivinen", "Reverse inactive"],
+  waiting: ["Peruutus havaittu, odotetaan videota", "Reverse detected, waiting for video"],
+  missing: ["Peruutus havaittu, video puuttuu", "Reverse detected, video missing"],
+  visible: ["Peruutus ja video havaittu", "Reverse and video detected"],
+  amp_unconfirmed: ["Vahvistimen valmius puuttuu", "Amplifier readiness unconfirmed"],
+  digital_unconfirmed: ["Digitaalisignaalia ei ole vahvistettu", "Digital signal unconfirmed"],
+  muted: ["Mykistetty", "Muted"],
+  level_unknown: ["Äänitaso tuntematon", "Volume unknown"],
+  ready: ["Äänipolun ehdot täyttyvät simulaatiossa", "Simulated audio path ready"]
+};
+let locale = 'fi';
+let latest = bridge.snapshot();
+const historyLines = [];
+const t = key => messages[key][locale === 'en' ? 1 : 0];
+const preference = 'optima.bench.language';
+
+function setLanguage(language) {
+  locale = language === 'en' ? 'en' : 'fi';
+  document.documentElement.lang = locale;
+  document.title = 'Optima JF · ' + t('title');
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text);
+  for (const button of document.querySelectorAll('[data-locale]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.locale === locale));
+  }
+  render(latest);
+}
+
+function formatEvent({sequence, type, value, androidKey}) {
+  const name = t(type === 'muted' ? 'mute' : type);
+  const prefix = sequence + '  ' + name;
+  if (type === 'disconnect') return prefix;
+  if (type === 'button') return prefix + ' · ' + t(value) + (androidKey ? ' → ' + androidKey : '');
+  return prefix + ' · ' + (type === 'volume' ? value + ' %' : t(value ? 'on' : 'off'));
+}
+
 function render(s) {
   for(const button of document.querySelectorAll('[data-flag]')) {
     const k=button.dataset.flag;
@@ -71,26 +143,34 @@ function render(s) {
   for(const button of document.querySelectorAll('[data-key]')) button.disabled=!s.acc;
   el('volume').disabled=!s.acc;
   el('volume').value=s.volume??0;
-  el('level').textContent=s.volume===null?'tuntematon':s.volume+' %';
-  el('power').textContent=s.acc===null?'Aloita painamalla ACC tai toista kameravika.':s.acc?'ACC aktiivinen':'ACC pois · edelliset tilat nollattu';
-  el('camera').textContent=cameras[s.camera];
+  el('level').textContent=s.volume===null?t('unknownLevel'):s.volume+' %';
+  el('power').textContent=t(s.acc===null ? 'start' : s.acc ? 'active' : 'reset');
+  el('camera').textContent=t(s.camera);
   el('camera').dataset.error=String(s.camera==='missing');
-  el('audio').textContent=sounds[s.audio];
-  el('key').textContent=s.androidKey||'Ei uutta näppäintapahtumaa';
+  el('audio').textContent=t(s.audio);
+  el('key').textContent=s.androidKey||t('noKey');
   el('raw').textContent=JSON.stringify(s,null,2);
-  el('events').textContent=historyLines.join('\n');
+  el('events').textContent=historyLines.map(formatEvent).join('\n');
 }
 function send(type,value) {
-  const s=bridge.accept({v:1,type,value});
-  historyLines.unshift(s.sequence+'  '+type+' = '+value+(s.androidKey?' → '+s.androidKey:''));
-  historyLines=historyLines.slice(0,9);
-  render(s);
+  latest = bridge.accept({v:1,type,value});
+  historyLines.unshift({sequence:latest.sequence, type, value, androidKey:latest.androidKey});
+  if (historyLines.length > 9) historyLines.pop();
+  render(latest);
 }
 for (const b of document.querySelectorAll('[data-flag]')) b.onclick=()=>send(b.dataset.flag,!bridge.snapshot()[b.dataset.flag]);
 for (const b of document.querySelectorAll('[data-key]')) b.onclick=()=>send('button',b.dataset.key);
 el('volume').oninput=e=>send('volume',Number(e.target.value));
 el('reset').onclick=()=>send('disconnect',true);
 el('demo').onclick=()=>{send('disconnect',true);send('acc',true);send('reverse',true);send('video',false)};
-render(bridge.snapshot());
+for (const button of document.querySelectorAll('[data-locale]')) {
+  button.onclick = () => {
+    setLanguage(button.dataset.locale);
+    try { localStorage.setItem(preference, locale); } catch { /* Optional on file URLs. */ }
+  };
+}
+let saved;
+try { saved = localStorage.getItem(preference); } catch { /* Use Finnish. */ }
+setLanguage(saved);
 </script>
 </html>

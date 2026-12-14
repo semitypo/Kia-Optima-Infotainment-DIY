@@ -6,7 +6,7 @@ Developing a custom interface for replacing the LG LAN7D23EKJF (96560-A8970WK) i
 
 ## Custom interface
 
-[Offline prototype and test instructions](interface/README.md). Open interface/index.html locally with bridge.js in the same folder. All signals are simulated.
+[Offline prototype and test instructions](interface/README.md). Open interface/index.html locally with bridge.js in the same folder. Switch between **Suomi** and **English** during a test. All signals are simulated.
 
 ## Reproduce the checks
 
