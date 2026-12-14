@@ -22,3 +22,5 @@
 !/interface/index.html
 !/interface/bridge.test.js
 !/interface/bench.test.js
+!/interface/audio-trace.js
+!/interface/audio-trace.test.js

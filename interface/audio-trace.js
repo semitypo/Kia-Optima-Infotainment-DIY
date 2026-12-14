@@ -1,0 +1,55 @@
+// Read-only comparison against opendbc's hyundai_2015_mcan, not a Kia profile.
+// No CAN device access, frame generation, persistence or bridge events.
+'use strict';
+const AudioTrace = (() => {
+  // Byte indices are zero-based. Single-byte Motorola fields use the low bit
+  // of the field as the shift. Preserve raw codes, including reserved values.
+  const layout = new Map([
+    [0x00f, [['requested', 0]]],
+    [0x183, [['reported', 0], ['balance', 1], ['fade', 2]]],
+    [0x085, [['maximum', 0]]],
+    [0x181, [['muteCode', 0, 0, 3]]],
+    [0x180, [['spdifCode', 1, 2, 7]]],
+    [0x084, [['handsFree', 0]]],
+    [0x082, [['navigation', 0]]]
+  ]);
+
+  function inspect(text) {
+    if (typeof text !== 'string' || text.length > 1048576) return {error:'sizeError'};
+    const fields = {};
+    const changes = [];
+    let matched = 0, skipped = 0, channel, previousTime, omitted = 0;
+    for (const raw of text.split('\n')) {
+      const row = raw.trim();
+      if (!row) continue;
+      const parts = /^\((\d{1,10}\.\d{1,6})\)\s+([\w.-]{1,15})\s+([0-7][0-9a-f]{2})#([0-9a-f]{16})$/i.exec(row);
+      if (!parts) { skipped++; continue; }
+      const [,stamp,bus,id,hex] = parts;
+      if (channel !== undefined && channel !== bus) return {error:'mixedBus'};
+      channel = bus;
+      const signals = layout.get(parseInt(id,16));
+      if (!signals) { skipped++; continue; }
+      // Compare integer microseconds to avoid rounding on epoch timestamps.
+      const [seconds, fraction] = stamp.split('.');
+      const time = BigInt(seconds)*1000000n + BigInt(fraction.padEnd(6,'0'));
+      if (previousTime !== undefined && time < previousTime) return {error:'outOfOrder'};
+      previousTime = time;
+      matched++;
+      for (const [name,byte,shift=0,mask=255] of signals) {
+        const value = (parseInt(hex.slice(byte*2,byte*2+2),16) >> shift) & mask;
+        const field = fields[name] ??= {count:0, first:value, last:value, changes:0};
+        if (!field.count || field.last !== value) {
+          if (field.count) field.changes++;
+          if (changes.length < 50) changes.push({stamp,name,value});
+          else omitted++;
+        }
+        field.count++;
+        field.last = value;
+      }
+    }
+    return {matched, skipped, fields, changes, omitted};
+  }
+
+  return {inspect};
+})();
+if (typeof module !== 'undefined') module.exports = AudioTrace;

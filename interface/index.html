@@ -18,6 +18,8 @@ input{width:100%;accent-color:#71dfcb}footer{margin-top:16px}
 nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 section{min-width:0}#events{white-space:pre-wrap;overflow-wrap:anywhere}
 button:focus-visible,input:focus-visible{outline:3px solid #ffcb73;outline-offset:3px}
+#trace{margin-top:14px}textarea{display:block;width:100%;margin:8px 0;padding:10px;font:14px monospace;resize:vertical;background:#101b25;color:#eff8ff;border:1px solid #49677a;border-radius:8px}
+#comparison{white-space:pre-wrap;overflow-wrap:anywhere;min-height:0;margin-bottom:0}
 </style>
 <nav><small data-text="badge">OPTIMA JF PHEV · SIMULAATIO 01</small>
 <div><button data-locale="fi" lang="fi">Suomi</button>
@@ -60,11 +62,48 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffcb73;outline-offse
 </section>
 <section><h2 data-text="history">Viimeiset tapahtumat</h2><pre id="events"></pre></section>
 </main>
+<section id="trace">
+<h2 data-text="traceTitle">Vahvistimen lokivertailu</h2>
+<p data-text="traceInfo">Vertailupohja on Hyundai 2015 M-CAN. Sen sopivuutta D4300:lle ei ole varmistettu. Tulokset ovat raaka-arvoja. Loki pysyy tässä näkymässä eikä muuta simulaatiota.</p>
+<label for="log" data-text="paste">Liitä yhden kanavan candump-loki</label>
+<textarea id="log" rows="4" spellcheck="false" autocomplete="off" placeholder="(0.000001) bench 183#0700000000000000"></textarea>
+<button id="compare" data-text="compare">Vertaa lokia</button>
+<button id="example" data-text="example">Näytä kuvitteellinen esimerkki</button>
+<button id="clear" data-text="clear">Tyhjennä</button>
+<pre id="comparison" aria-live="polite"></pre>
+</section>
 <footer><details><summary data-text="response">Rajapinnan viimeisin vastaus</summary><pre id="raw"></pre></details></footer>
+<script src="./audio-trace.js"></script>
 <script src="./bridge.js"></script>
 <script>
 const bridge=Optima.create(), el=id=>document.getElementById(id);
 const messages = {
+  traceTitle: ["Vahvistimen lokivertailu", "Amplifier log comparison"],
+  traceInfo: ["Vertailupohja on Hyundai 2015 M-CAN. Sen sopivuutta D4300:lle ei ole varmistettu. Tulokset ovat raaka-arvoja. Loki pysyy tässä näkymässä eikä muuta simulaatiota.", "Reference profile: Hyundai 2015 M-CAN. D4300 compatibility is unverified. Results are raw values. The log stays in this view and leaves the simulation unchanged."],
+  paste: ["Liitä yhden kanavan candump-loki", "Paste a single-channel candump log"],
+  compare: ["Vertaa lokia", "Compare log"],
+  example: ["Näytä kuvitteellinen esimerkki", "Show synthetic example"],
+  clear: ["Tyhjennä", "Clear"],
+  sampleLabel: ["Kuvitteellinen esimerkki", "Synthetic example"],
+  userLabel: ["Liitetty loki", "Pasted log"],
+  sizeError: ["Enimmäispituus on 1 048 576 merkkiä.", "Maximum length is 1,048,576 characters."],
+  mixedBus: ["Lokissa on useita kanavia. Erottele ne ennen vertailua.", "Multiple channels detected. Separate them before comparing."],
+  outOfOrder: ["Osumat eivät ole aikajärjestyksessä.", "Matching records are out of chronological order."],
+  hit: ["Osumia", "Matching frames"],
+  skipped: ["Ohitettuja rivejä", "Skipped lines"],
+  noHit: ["Ei sopivia rivejä. Tarkista muoto ja kanava.", "No matches. Check the format and channel."],
+  summary: ["Raaka-arvot · ensimmäinen → viimeinen · muutokset / näytteet", "Raw values · first → last · changes / samples"],
+  timeline: ["Ensihavainnot ja muutokset aikajärjestyksessä", "First observations and changes in time order"],
+  omitted: ["Lisäksi piilotettu", "Additional entries hidden"],
+  requested: ["Soittimen pyyntö", "Head unit request"],
+  reported: ["Vahvistimen asetus", "Amplifier setting"],
+  maximum: ["Enimmäistaso", "Maximum step"],
+  balance: ["Vasen/oikea", "Balance"],
+  fade: ["Etu/taka", "Fade"],
+  muteCode: ["Mykistyskoodi", "Mute code"],
+  spdifCode: ["S/PDIF-koodi", "S/PDIF code"],
+  handsFree: ["Puhelun taso", "Call level"],
+  navigation: ["Opastuksen taso", "Guidance level"],
   badge: ["OPTIMA JF PHEV · SIMULAATIO 01", "OPTIMA JF PHEV · SIMULATION 01"],
   title: ["Rajapinnan testipenkki", "Interface test bench"],
   intro: ["Ei yhteyttä autoon. Kaikki havainnot ja painallukset ovat simuloituja.", "No vehicle connection. All signals and button presses are simulated."],
@@ -124,6 +163,7 @@ function setLanguage(language) {
     button.setAttribute('aria-pressed', String(button.dataset.locale === locale));
   }
   render(latest);
+  renderTrace();
 }
 
 function formatEvent({sequence, type, value, androidKey}) {
@@ -169,6 +209,47 @@ for (const button of document.querySelectorAll('[data-locale]')) {
     try { localStorage.setItem(preference, locale); } catch { /* Optional on file URLs. */ }
   };
 }
+// Keep observations outside the simulated bridge. Never persist pasted data.
+const exampleLog = [
+  '(0.000001) bench 085#2D00000000000000',
+  '(0.100001) bench 183#0700000000000000',
+  '(0.200001) bench 00F#0800000000000000',
+  '(0.300001) bench 183#0800000000000000'
+].join('\n');
+let comparison = null;
+let example = false;
+function renderTrace() {
+  const output = el('comparison');
+  if (!comparison) { output.textContent = ''; return; }
+  const {error,matched,skipped,fields,changes,omitted} = comparison;
+  if (error) { output.textContent = t(error); return; }
+  const lines = [t(example ? 'sampleLabel' : 'userLabel'),
+    t('hit')+' '+matched+' · '+t('skipped')+' '+skipped];
+  if (!matched) lines.push(t('noHit'));
+  else {
+    lines.push('', t('summary'));
+    for (const [name,field] of Object.entries(fields)) {
+      lines.push(t(name)+'  '+field.first+' → '+field.last+'  ·  '+field.changes+' / '+field.count);
+    }
+    lines.push('', t('timeline'));
+    for (const {stamp,name,value} of changes) lines.push(stamp+'  '+t(name)+'  '+value);
+    if (omitted) lines.push(t('omitted')+' '+omitted);
+  }
+  output.textContent = lines.join('\n');
+}
+el('log').oninput = () => { comparison = null; renderTrace(); };
+el('clear').onclick = () => { el('log').value = ''; el('log').oninput(); };
+el('compare').onclick = () => {
+  example = false;
+  comparison = AudioTrace.inspect(el('log').value);
+  renderTrace();
+};
+el('example').onclick = () => {
+  example = true;
+  comparison = AudioTrace.inspect(exampleLog);
+  renderTrace();
+};
+
 let saved;
 try { saved = localStorage.getItem(preference); } catch { /* Use Finnish. */ }
 setLanguage(saved);

@@ -17,7 +17,10 @@ function openBench(localStorage) {
   const document={documentElement:{},getElementById:byId,querySelectorAll:s=>elements.filter(e=>e.dataset[s.slice(6,-1)])};
   const context=vm.createContext({document, localStorage});
   assert.match(html, /src="\.\/bridge\.js"/);
-  vm.runInContext(fs.readFileSync(__dirname + '/bridge.js','utf8'),context);
+  for (const [,file] of html.matchAll(/<script src="\.\/([\w.-]+)"><\/script>/g)) {
+    assert.ok(['bridge.js','audio-trace.js'].includes(file));
+    vm.runInContext(fs.readFileSync(__dirname + '/' + file,'utf8'),context);
+  }
   vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context);
   const switchTo=lang=>elements.find(e=>e.dataset.locale===lang).onclick();
   return {byId, control, document, switchTo};
@@ -87,4 +90,32 @@ test('only the language preference persists and blocked storage is optional', ()
   assert.equal(offline.document.documentElement.lang,'fi');
   offline.switchTo('en');
   assert.equal(offline.byId('level').textContent,'unknown');
+});
+
+test('trace comparisons are bilingual, ephemeral and independent of simulation', () => {
+  const {byId,switchTo}=openBench();
+  byId('demo').onclick();
+  const raw=byId('raw').textContent;
+  const log=byId('log'), output=byId('comparison');
+  log.value='(1.0) bench 183#0500000000000000';
+  byId('example').onclick();
+  assert.match(output.textContent,/Kuvitteellinen esimerkki/);
+  assert.match(output.textContent,/Vahvistimen asetus  7 → 8/);
+  switchTo('en');
+  assert.match(output.textContent,/Synthetic example/);
+  byId('compare').onclick();
+  assert.match(output.textContent,/Pasted log/);
+  assert.match(output.textContent,/Amplifier setting  5 → 5/);
+  assert.doesNotMatch(output.textContent,/Head unit request/);
+  switchTo('fi');
+  assert.match(output.textContent,/Liitetty loki/);
+  log.value='invalid';
+  log.oninput();
+  assert.equal(output.textContent,'');
+  byId('compare').onclick();
+  assert.match(output.textContent,/Ei sopivia rivejä/);
+  byId('clear').onclick();
+  assert.equal(log.value,'');
+  assert.equal(output.textContent,'');
+  assert.equal(byId('raw').textContent,raw);
 });
