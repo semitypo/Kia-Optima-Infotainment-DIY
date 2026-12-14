@@ -165,11 +165,49 @@ reviewed in a browser. No firmware dump was downloaded or purchased.
 |[Open unit](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/9031-d140-14-0-1-1200x800.webp)|Board and display ribbons visible inside the case.|
 |[Component side](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/65fb-d140-15-0-1-1200x800.webp) and [reverse](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/ea60-d140-21-0-1-1200x800.webp)|Board layout visible. Chip markings are insufficient to independently confirm the parts list.|
 
+### LAN7227AUPD identification and correction
+
+**The board in both LAN6120EKJF photo sets reads LAN7227AUPD MAIN,
+EAX65352951, 2015.07.31-VER1.0/H. The board in the European LAN7D23EKJF
+(A97, 96560-A8970WK) remains unconfirmed.** The date belongs to the PCB marking.
+
+The earlier LAN7727AUPD transcription comes from [ServisNavi](https://servisnavi.ru/lg-mobis.html)
+and the [BazaDampov catalogue](https://bazadampov.ru/lg). The following two photographs
+show LAN7227AUPD next to the metal connector. The
+[Remont-Aud record](https://remont-aud.net/dump/car_audio/lg/lg_lan6120ekjf_shassi_main_board_lan7227aupd_eax65352951/358-1-0-107426)
+also lists both printed identifiers for LAN6120EKJF. Prefer the PCB photographs.
+
+|Gallery and outer label|Board inscription|Sticker on shield|
+|---|---|---|
+|D83 [96560-D4781WK, DGC](https://bazadampov.ru/image/cache/webp/cache/1-1000/139/additional/20ae-d83-18-0-1-1200x800.webp)|[LAN7227AUPD / EAX65352951](https://bazadampov.ru/image/cache/webp/cache/1-1000/139/additional/bb58-d83-6-0-1-1200x800.webp)|[EBR88536963, ARUSKP6](https://bazadampov.ru/image/cache/webp/cache/1-1000/139/additional/afb0-d83-7-0-1-1200x800.webp)|
+|D267 [96560-D4785WK, DMF](https://bazadampov.ru/image/cache/webp/cache/1-1000/381/additional/18ee-d267-17-0-1-1200x800.webp)|[LAN7227AUPD / EAX65352951](https://bazadampov.ru/image/cache/webp/cache/1-1000/381/additional/e87d-d267-13-0-1-1200x800.webp)|[EBR82752063, ARUSKP5](https://bazadampov.ru/image/cache/webp/cache/1-1000/381/additional/61e0-d267-14-0-1-1200x800.webp)|
+
+The D140 [shield sticker](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/361b-d140-1-0-1-1200x800.webp)
+reads EBR82752006, ARUSKP1. Treat the gallery associations as published.
+The stickers differ even where a PCB inscription agrees. The exact scope of the
+EBR codes is undocumented here. No identical population or pin assignment follows.
+
+**Target check.** The owner's A97 label and both reference labels share E11
+10R-059208. The D83 and A97 labels also share D029321. These numbers and the rear
+cover establish useful comparison points but cannot identify the PCB.
+[PartSouq](https://partsouq.com/en/catalog/genuine/diagram?c=KIA202404&number=96560A8970WK&ssd=%24%2AKwFhXGFwBWA2ICsSLnVpJiJxGRABAQIUbzsyOn9wMHZpcB4eSzYoYWZlYHF-dyQoPjoScCgqDBI8NE08fgUDYRgwF3QpVVtYZWpnZS0NJSR-RFcWHysLIyEjFzMyLWViFGxqZWUAQQAAAACzL-cC%24&vid=1261183916)
+lists the A8970WK wagon assembly with 961NFC (RDS) separately from A8990WK
+with 961NFD (RDS plus DAB). The listing does not specify their main boards.
+The [exact model listing](https://krik.bg/products/kia-optima-navigaciya-lan7d23ekjf-96560-a8970wk-2e4fc1188)
+does not establish an internal board number.
+
+The decisive evidence would be a service parts cross-reference for
+LAN7D23EKJF.AEU1KP to the PCB code and revision or a single A97 teardown
+showing both the original label and the printed PCB number. A seller can
+supply this from an already dismantled unit. Until then use LAN7227AUPD as a
+comparison lead only. Do not select an amplifier adapter or pinout from it.
+
 ### Reported parts for the comparison model only
 
-[ServisNavi](https://servisnavi.ru/lg-mobis.html) lists LAN6120EKJF variants
-D4781WK and D4785WK and LAN6000EKJF with a common LAN7727AUPD MAIN VER1.0.
-The D140 catalogue lists the same identifiers. The sources may share data.
+The following parts are reported for the D140 comparison unit. A separate
+[D83 close-up](https://bazadampov.ru/image/cache/webp/cache/1-1000/139/additional/9498-d83-13-0-1-1200x800.webp)
+also shows the Telechips processor. The Remont-Aud entry gives a different
+memory reference, so memory population should be checked per assembly.
 
 |Function|Comparison lead|Limit|
 |---|---|---|
@@ -188,8 +226,10 @@ The spare can remain in storage.
 ### Offline cross-check
 
 Run `python3 -I -B analysis/evidence/board_ids.py PACKAGE_ROOT` to search the
-manifest, CAVNEU_K/upgrade.lgk and BIN recursively for twelve candidate strings
+manifest, CAVNEU_K/upgrade.lgk and BIN recursively for 22 candidate strings
 in ASCII and both UTF-16 byte orders, ignoring ASCII case. WSL2 read 167 files
-(1,377,297,465 bytes) and found zero literal matches. The scanner passed 180
-synthetic tests varying token, encoding and block size. This is a raw-byte check.
+(1,377,297,465 bytes) and found zero literal matches. The scanner passed 330
+synthetic tests varying token, encoding and block size. The repeat scan included
+LAN7227, 7227AUPD, 65352951, EAX65352, EBR82752 and EBR88536 as well as
+the older catalogue spelling. This is a raw-byte check.
 It cannot exclude names inside packed or encoded content or identify the actual PCB.

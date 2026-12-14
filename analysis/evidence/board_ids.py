@@ -3,7 +3,9 @@ from pathlib import Path
 import sys
 
 TOKENS = ("LAN7D23", "A8970", "LAN6120", "D4781", "LAN7727", "TCC893",
-          "R7F701", "SAF775", "MTFC4G", "D029321", "D4300", "D4200")
+          "R7F701", "SAF775", "MTFC4G", "D029321", "D4300", "D4200",
+          "LAN7227", "7227AUPD", "65352951", "EBR82752", "EBR88536",
+          "D4785", "D4780", "EAX65352", "LAN7F23", "A8990")
 FORMATS = ("ascii", "utf-16le", "utf-16be")
 PATTERNS = [(token, encoding, token.lower().encode(encoding))
             for token in TOKENS for encoding in FORMATS]
