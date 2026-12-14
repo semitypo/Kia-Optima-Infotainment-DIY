@@ -158,8 +158,8 @@ The [generic Hyundai/Kia definition, line 394](https://github.com/commaai/opendb
 also calls it REA11 (SHA-256
 `6eabe82bb0979caeb1e482d795f4c13e2153827cb29d50d9395632d4d8f74b73`).
 
-The reader withholds the entire 0x183 interpretation unless at least one
-other valid, supported amplifier-related identifier occurs in the same log.
+The reader withholds both 0x183 and 0x080 unless at least one
+other unshared amplifier-related identifier occurs in the same log.
 It counts withheld rows separately from matches and skipped rows. The display
 frame 0x197 cannot satisfy that condition. Even with more identifiers the
 reader warns about this overlap. One additional identifier is a screening
@@ -250,3 +250,54 @@ gain, calls, prompts, alerts and sleep with the amplifier retained. A documented
 installation of the exact complete kit could establish practical fit without
 establishing the internal signalling. No such demonstration or matched
 recording was located. No purchase, connection or vehicle traffic occurred.
+
+## D4300 input and control evidence, 2026-12-14
+
+The target is the **input of the retained 96370-D4300**. No matched receiver
+specification, board schematic or calibrated loaded waveform was found in the
+public material reviewed. Search terms included 96370-D4300, 96370D4300,
+35055510 (a seller cross-reference only), Optima JF SW, SPDIF, differential,
+termination, voltage, impedance, CAN100 and the Russian equivalents.
+
+|Parameter|Finding and design consequence|
+|---|---|
+|Signal voltage|Unknown. The [Trioma guide, section 5](https://trioma.ru/instructions/base/instruktsiya-k-audio-interfejsu-kantri-1/) identifies Hi and Lo on the adapter side. It gives no D4300 accepted differential swing, common-mode range or thresholds. Neither the PCM9211 logic limits nor a generic coax output rating can set the driver voltage.|
+|Input impedance|Unknown. Neither cable impedance nor a DC resistance check establishes the amplifier's AC input impedance. No evidence selects a 75, 100, 110 or 120 ohm termination. Leave the termination and driver unspecified.|
+|Control family|Trioma sections 1–3 associate H1 with 96370-D4300, CAN100 and a 0–45 volume scale on the emulator. Separate CAN control is the leading hypothesis. [A published Kia Ceed study](https://link.springer.com/article/10.1007/s11416-022-00430-5) measured 100 kbit/s on that car's M-CAN. It is a different vehicle. No Optima bus rate, wake sequence, timing, message set or acknowledgement semantics have been verified.|
+
+### New read-only comparison fields
+
+The [pinned multimedia description](https://github.com/commaai/opendbc/blob/a40652d341ea3161a6a10001fa74284d9d650f8c/opendbc/dbc/hyundai_2015_mcan.dbc)
+defines separate mode, mute, information and capability fields. These are
+hypotheses for inspecting saved logs. All byte offsets below start at zero,
+with bit zero the least significant bit within that byte.
+
+|Raw source lines|Reference field|Location|
+|---|---|---|
+|1376–1378, 831–833|AMP_SPDIFMode request and AMP_SPDIFModeState feedback|0x00A and 0x080, respectively, byte 1 bits 3–0|
+|1383–1391, 818–823|AMP_SPDIFMute request and AMP_SPDIFMuteSt feedback|0x009 byte 2 bits 5–4 and 0x181 byte 2 bits 1–0|
+|857–871|AMP_SupportSPDIFModeState|0x580 byte 3 bits 3–2|
+|358–362|AMP_CANVerMajor and AMP_CANVerMinor|0x0D6 bytes 2 and 3. Version fields do not encode a verified bus speed.|
+
+Keep these raw. The reference does not give a verified D4300 codebook.
+The existing 0x180 information code and 0x181 general mute state remain
+independent. A matching mode value does not show receiver lock or audible sound.
+
+[Hyundai C-CAN line 482](https://github.com/commaai/opendbc/blob/a40652d341ea3161a6a10001fa74284d9d650f8c/opendbc/dbc/hyundai_2015_ccan.dbc#L482)
+and [generic Hyundai/Kia line 491](https://github.com/commaai/opendbc/blob/a40652d341ea3161a6a10001fa74284d9d650f8c/opendbc/dbc/hyundai_kia_generic.dbc#L491)
+assign 0x080 to EMS_DCT11. The reader withholds both 0x080 and 0x183 when
+the only other hits are each other or the display. They cannot validate one
+another. A source with confirmed provenance remains essential.
+
+### Evidence needed to close the remaining gaps
+
+1. Obtain the D4300 input circuit or a supplier specification for its load
+   and allowed input levels. A documented, loaded Hi-minus-Lo waveform from
+   an original A97/D4300 pair would show the operating swing at that point,
+   but cannot alone reveal input impedance or all accepted levels.
+2. Compare an existing, source-identified multimedia recording against
+   timestamped volume changes, mute, source changes and normal power cycles.
+   Require repeated agreement across sessions. Preserve contradictory cases.
+3. Keep the hardware design provisional pending those results. The reader
+   only processes saved text. No vehicle transmissions or hardware tests
+   were performed.

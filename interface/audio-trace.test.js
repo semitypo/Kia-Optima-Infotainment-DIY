@@ -92,3 +92,34 @@ test('cluster level and mute remain independent of requests and amplifier feedba
   const split=inspect('(0.0) a 00F#0800000000000000\n(0.1) a 197#0025000000000000\n(0.2) a 183#0700000000000000');
   assert.deepEqual(['requested','displayLevel','reported'].map(k=>split.fields[k].last),[8,9,7]);
 });
+
+test('0x080 and 0x183 cannot corroborate each other, even with display traffic', () => {
+  const r=inspect('(1.0) a 080#0005000000000000\n(1.1) a 183#0500000000000000\n(1.2) a 197#0014000000000000');
+  assert.equal(r.withheld,2);
+  assert.equal(r.matched,1);
+  assert.equal(r.fields.modeState,undefined);
+  assert.equal(r.fields.reported,undefined);
+});
+
+test('S/PDIF mode, mute and support use independent raw fields and preserve unassigned codes', () => {
+  for (let b=0;b<256;b++) {
+    const x=b.toString(16).padStart(2,'0');
+    const y=(255-b).toString(16).padStart(2,'0');
+    const rows=[
+      '080#FF'+x+'FFFFFFFFFFFF','00A#FF'+y+'FFFFFFFFFFFF',
+      '009#FFFF'+x+'FFFFFFFFFF','181#02FF'+y+'FFFFFFFFFF',
+      '580#FFFFFF'+x+'FFFFFFFF','0D6#FFFF'+x+y+'FFFFFFFF'
+    ];
+    const r=inspect(rows.map((s,i)=>'('+i+'.0) test '+s).join('\n'));
+    const f=r.fields;
+    assert.equal(r.withheld,0);
+    assert.equal(f.modeState.last,b%16);
+    assert.equal(f.modeRequest.last,(255-b)%16);
+    assert.equal(f.digitalMuteRequest.last,Math.floor(b/16)%4);
+    assert.equal(f.digitalMuteState.last,(255-b)%4);
+    assert.equal(f.muteCode.last,2);
+    assert.equal(f.modeSupport.last,Math.floor(b/4)%4);
+    assert.equal(f.canMajor.last,b);
+    assert.equal(f.canMinor.last,255-b);
+  }
+});

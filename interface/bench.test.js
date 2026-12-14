@@ -123,3 +123,14 @@ test('trace comparisons are bilingual, ephemeral and independent of simulation',
   assert.equal(output.textContent,'');
   assert.equal(byId('raw').textContent,raw);
 });
+
+test('mode feedback remains tentative and bilingual', () => {
+  const {byId,switchTo}=openBench();
+  byId('log').value='(1.0) a 080#0002000000000000\n(1.1) a 00A#0001000000000000';
+  byId('compare').onclick();
+  assert.match(byId('comparison').textContent,/S\/PDIF-tilan palaute  2 → 2/);
+  switchTo('en');
+  assert.match(byId('comparison').textContent,/S\/PDIF mode request  1 → 1/);
+  assert.match(byId('comparison').textContent,/0x080/);
+  assert.equal(JSON.parse(byId('raw').textContent).sequence,0);
+});

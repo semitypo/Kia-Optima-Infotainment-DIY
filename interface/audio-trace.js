@@ -9,15 +9,22 @@ const AudioTrace = (() => {
     [0x00f, [['requested', 0]]],
     [0x183, [['reported', 0], ['balance', 1], ['fade', 2]]],
     [0x085, [['maximum', 0]]],
-    [0x181, [['muteCode', 0, 0, 3]]],
+    [0x181, [['muteCode', 0, 0, 3], ['digitalMuteState', 2, 0, 3]]],
+    [0x009, [['digitalMuteRequest', 2, 4, 3]]],
+    [0x00a, [['modeRequest', 1, 0, 15]]],
+    [0x080, [['modeState', 1, 0, 15]]],
+    [0x580, [['modeSupport', 3, 2, 3]]],
+    [0x0d6, [['canMajor', 2], ['canMinor', 3]]],
     [0x180, [['spdifCode', 1, 2, 7]]],
     [0x084, [['handsFree', 0]]],
     [0x082, [['navigation', 0]]]
   ]);
 
+  const sharedIds = new Set([0x183, 0x080]);
+
   function inspect(text) {
     if (typeof text !== 'string' || text.length > 1048576) return {error:'sizeError'};
-    // The same eight-byte ID is REA11 in hyundai_2015_ccan. Check the
+    // C-CAN defines REA11 and EMS_DCT11 with the same IDs and lengths. Check the
     // whole recording before labelling anything from it as audio.
     const records = [];
     let hasAmpContext = false;
@@ -40,14 +47,14 @@ const AudioTrace = (() => {
       if (previousTime !== undefined && time < previousTime) return {error:'outOfOrder'};
       previousTime = time;
       records.push({stamp,code,hex});
-      if (code === 0x183) sharedFrames++;
+      if (sharedIds.has(code)) sharedFrames++;
       else if (code !== 0x197) hasAmpContext = true;
     }
 
     const withheld = hasAmpContext ? 0 : sharedFrames;
     const matched = records.length - withheld;
     for (const {stamp,code,hex} of records) {
-      if (code === 0x183 && withheld) continue;
+      if (sharedIds.has(code) && withheld) continue;
       for (const [name,byte,shift=0,mask=255] of layout.get(code)) {
         const value = (parseInt(hex.slice(byte*2,byte*2+2),16) >> shift) & mask;
         const field = fields[name] ??= {count:0, first:value, last:value, changes:0};
