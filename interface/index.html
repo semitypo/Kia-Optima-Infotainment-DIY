@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Optima JF · Rajapinnan testipenkki</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:970px;background:#101b25;color:#eff8ff;font:16px/1.5 system-ui;padding:4vw 18px}
+h1{font-size:clamp(24px,4vw,36px);margin:.2em 0}h2{font-size:18px;margin:0 0 12px}
+small{color:#7fe0cd;font-weight:650;letter-spacing:.1em}p{margin:6px 0 18px;color:#c0d0dc}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:14px}
+section,header{background:#1b2c3b;border:1px solid #334956;border-radius:16px;padding:20px}
+header{margin:22px 0 14px}button{background:#2c4458;color:white;border:1px solid #49677a;border-radius:9px;min-height:44px;padding:9px 13px;font:inherit;cursor:pointer;margin:3px 2px}
+button:disabled,input:disabled{opacity:.42;cursor:default}button:hover:enabled{border-color:#9df2e8}
+button[aria-pressed=true],.demo{background:#71dfcb;color:#10273a}output{display:block;color:#a6f1e4;font-weight:600;min-height:52px;margin:10px 0}
+output[data-error=true]{color:#ffcb73}pre{overflow:auto;min-height:160px;font-size:13px;color:#b5eddb}
+input{width:100%;accent-color:#71dfcb}footer{margin-top:16px}
+</style>
+<small>OPTIMA JF PHEV · SIMULAATIO 01</small>
+<h1>Rajapinnan testipenkki</h1>
+<p>Ei yhteyttä autoon. Kaikki havainnot ja painallukset ovat simuloituja.</p>
+<header>
+<button id="demo" class="demo">Toista kameravika</button>
+<button data-flag="acc">ACC</button>
+<button id="reset">Katkaise yhteys</button>
+<output id="power"></output>
+</header>
+<main>
+<section>
+<h2>Peruutuskamera</h2>
+<button data-flag="reverse">Peruutuspyyntö</button>
+<button data-flag="video">Videokuva</button>
+<output id="camera"></output>
+<p>Toista vika ja paina Videokuva. Kuva voi palautua ilman uutta peruutuspyyntöä.</p>
+</section>
+<section>
+<h2>Vahvistin ja äänisignaali</h2>
+<button data-flag="amplifier">Vahvistin valmis</button>
+<button data-flag="digital">Digitaaliääni</button>
+<button data-flag="muted">Mykistys</button>
+<output id="audio"></output>
+<label>Androidin ilmoittama taso <span id="level"></span>
+<input id="volume" type="range" min="0" max="100" value="0"></label>
+<p>Prosenttiasteikko kuuluu testiin. D4300:n säätötapa on avoin.</p>
+</section>
+<section>
+<h2>Rattipainikkeet</h2>
+<button data-key="quieter">Ääni −</button>
+<button data-key="louder">Ääni +</button>
+<button data-key="previous">Edellinen</button>
+<button data-key="play">Toisto / tauko</button>
+<button data-key="next">Seuraava</button>
+<output id="key"></output>
+<p>Painallus tuottaa ehdotetun Android-näppäinkoodin. Äänitaso muuttuu vasta erillisestä palautetiedosta.</p>
+</section>
+<section><h2>Viimeiset tapahtumat</h2><pre id="events"></pre></section>
+</main>
+<footer><details><summary>Rajapinnan viimeisin vastaus</summary><pre id="raw"></pre></details></footer>
+<script src="./bridge.js"></script>
+<script>
+const bridge=Optima.create(), el=id=>document.getElementById(id);
+const cameras={inactive:'Odottaa ACC-tilaa',unknown:'Peruutustila tuntematon',hidden:'Peruutus ei ole aktiivinen',waiting:'Peruutus havaittu, odotetaan videota',missing:'Peruutus havaittu, video puuttuu',visible:'Peruutus ja video havaittu'};
+const sounds={inactive:'Odottaa ACC-tilaa',amp_unconfirmed:'Vahvistimen valmius puuttuu',digital_unconfirmed:'Digitaalisignaalia ei ole vahvistettu',muted:'Mykistetty',level_unknown:'Äänitaso tuntematon',ready:'Äänipolun ehdot täyttyvät simulaatiossa'};
+let historyLines=[];
+function render(s) {
+  for(const button of document.querySelectorAll('[data-flag]')) {
+    const k=button.dataset.flag;
+    button.setAttribute('aria-pressed',String(s[k]===true));
+    button.disabled=k!=='acc' && (!s.acc || (k==='video' && !s.reverse));
+  }
+  for(const button of document.querySelectorAll('[data-key]')) button.disabled=!s.acc;
+  el('volume').disabled=!s.acc;
+  el('volume').value=s.volume??0;
+  el('level').textContent=s.volume===null?'tuntematon':s.volume+' %';
+  el('power').textContent=s.acc===null?'Aloita painamalla ACC tai toista kameravika.':s.acc?'ACC aktiivinen':'ACC pois · edelliset tilat nollattu';
+  el('camera').textContent=cameras[s.camera];
+  el('camera').dataset.error=String(s.camera==='missing');
+  el('audio').textContent=sounds[s.audio];
+  el('key').textContent=s.androidKey||'Ei uutta näppäintapahtumaa';
+  el('raw').textContent=JSON.stringify(s,null,2);
+  el('events').textContent=historyLines.join('\n');
+}
+function send(type,value) {
+  const s=bridge.accept({v:1,type,value});
+  historyLines.unshift(s.sequence+'  '+type+' = '+value+(s.androidKey?' → '+s.androidKey:''));
+  historyLines=historyLines.slice(0,9);
+  render(s);
+}
+for (const b of document.querySelectorAll('[data-flag]')) b.onclick=()=>send(b.dataset.flag,!bridge.snapshot()[b.dataset.flag]);
+for (const b of document.querySelectorAll('[data-key]')) b.onclick=()=>send('button',b.dataset.key);
+el('volume').oninput=e=>send('volume',Number(e.target.value));
+el('reset').onclick=()=>send('disconnect',true);
+el('demo').onclick=()=>{send('disconnect',true);send('acc',true);send('reverse',true);send('video',false)};
+render(bridge.snapshot());
+</script>
+</html>

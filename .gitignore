@@ -16,3 +16,9 @@
 !/analysis/evidence/zlib_probe.py
 !/analysis/FITMENT.md
 !/analysis/evidence/board_ids.py
+!/interface/
+!/interface/README.md
+!/interface/bridge.js
+!/interface/index.html
+!/interface/bridge.test.js
+!/interface/bench.test.js

@@ -1,8 +1,12 @@
 # Kia Optima Infotainment DIY
 
-Compatibility research for replacing the LG LAN7D23EKJF (96560-A8970WK) in a 2018 European Optima Sportswagon PHEV. The main open questions are factory Harman Kardon audio and amplifier control, rear camera input, steering controls and sleep behaviour.
+Developing a custom interface for replacing the LG LAN7D23EKJF (96560-A8970WK) in a 2018 European Optima Sportswagon PHEV. The main open questions are factory Harman Kardon audio and amplifier control, rear camera input, steering controls and sleep behaviour.
 
 [Check compatibility and purchase criteria](analysis/FITMENT.md). [Read the offline analysis](analysis/DEEP_SCAN.md). No adapter or pin assignment is confirmed by these scans.
+
+## Custom interface
+
+[Offline prototype and test instructions](interface/README.md). Open interface/index.html locally with bridge.js in the same folder. All signals are simulated.
 
 ## Reproduce the checks
 
