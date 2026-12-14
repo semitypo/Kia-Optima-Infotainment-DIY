@@ -229,3 +229,24 @@ A97 and D4300 observations. Keep its results separate from live signal assignmen
 reverse, video presence and steering independently. Keep amplifier command output
 absent under the current no-transmission constraint. If retaining D4300 requires
 active control, this offline design alone cannot complete that function.
+
+## PCM9211 and D4300 compatibility review, 2026-12-14
+
+**Decision.** Reject the bare PCM9211 or PCM9211EVM as a complete replacement
+interface. Keep the chip as a possible audio source inside a larger design.
+Compatibility of such a design with the retained D4300 remains unverified.
+
+|Question|Evidence and limits|
+|---|---|
+|Is the amplifier relevant to this wagon?|The parts catalogue result is corroborated by the indexed [Swedish dismantler listing AL-L1178309](https://www.laga.se/visa-produkt?part=AL-L1178309). It records a visually identified 96370-D4300 from a 2018 Optima SW P-HEV. This is donor evidence only.|
+|Can the chip generate digital audio?|[TI PCM9211 datasheet, pp. 7, 46, 93](https://www.ti.com/lit/ds/symlink/pcm9211.pdf) documents 48 kHz operation and selectable ADC to transmitter routing. TXOUT is a biphase function on MPO0 or MPO1. Table footnote 6 on p. 7 specifies logic levels for both outputs, high at least 2.8 V and low at most 0.5 V at the stated 4 mA test currents. These are logic limits, not a measured Kia waveform.|
+|Are the two outputs a ready-made differential pair?|TI documents individually selectable output functions. No complementary automotive line pair is specified. The [TI evaluation board guide, pp. 9–10](https://www.ti.com/lit/ug/sbau174/sbau174.pdf#page=9) selects one MPO for optical output J3. Coaxial J5 is an input.|
+|What is documented for the vehicle family?|[Trioma Kantri-3 sections 1–3](https://trioma.ru/instructions/base/instruktsiya-k-audio-interfejsu-kantri-1/) names 96370-D4300 as the H1 reference, describes electrical S/PDIF Hi and Lo plus separate CAN control, and mentions analogue guidance. Its device replaces the amplifier. Its startup rules and level scale do not establish original D4300 behaviour.|
+
+Before choosing an output stage, obtain a matched electrical specification or
+a documented original working pair with signal measurements covering voltage,
+common mode, termination and format. Separately require evidence of wake, mute,
+gain, calls, prompts, alerts and sleep with the amplifier retained. A documented
+installation of the exact complete kit could establish practical fit without
+establishing the internal signalling. No such demonstration or matched
+recording was located. No purchase, connection or vehicle traffic occurred.
