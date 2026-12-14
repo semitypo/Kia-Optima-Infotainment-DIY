@@ -137,3 +137,59 @@ The positive control total matches 7391 images plus 271 layout records. No valid
 standalone zlib streams were detected in the other three files under these conditions.
 This test cannot exclude raw DEFLATE, dictionary compression, other containers or
 encryption. CPU, OS, power routines and driver implementations remain unresolved.
+
+## Board evidence from public photographs (2026-12-14)
+
+Target: LG LAN7D23EKJF.AEU1KP, A97, 96560-A8970WK. No dismantling requested.
+The [LG parts index](https://www.ersatzteileshop.de/geraete/lg-lan7d23ekjf-car-infotainment-ekhq-lan7d23ekjfaeu1kp-14210000)
+matches the service code but supplies no board assembly number.
+[TR24](https://tr24.ru/177-repair-car-multimedia-system-kia-hyundai.html)
+and its [repair test video description](https://www.youtube.com/watch?v=uxy69clHO5s)
+list multiple models including the target. The dedicated [repair page](https://tr24.ru/105-93600-remont-shtatnogo-golovnogo-ustroystva-kia-optima-lan6120ekjf.html)
+names LAN6120EKJF. No inspected teardown pairs the target label with its own PCB.
+
+### Comparison gallery
+
+The [ANRCETI product list, p. 190](https://ro.anrceti.md/files/doc/lista_produselor_oc/Lista%20Web_01.07.2025.pdf#page=190)
+lists both models together under Bluetooth/WLAN multimedia products. This provides a
+reason to compare them without assuming common electronics.
+
+The [D140 gallery at BazaDampov](https://bazadampov.ru/dampy-shtatnyh-golovnyh-ustrojstv/lan6120ekjf-aruskp1-96560-d4781wk-kia-optima)
+shows a Russian-market **LAN6120EKJF, 96560-D4781WK**. The public photos were
+reviewed in a browser. No firmware dump was downloaded or purchased.
+
+|Photo|Observation|
+|---|---|
+|[Label](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/58b6-d140-12-0-1-1200x800.webp)|DGC instead of A97. Both labels show Bluetooth DID D029321.|
+|[Rear](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/7c07-d140-13-0-1-1200x800.webp)|The LAN5000/5100KHAD rear cover marking and layout of the paired main sockets, blue coax and small sockets resemble the owner photographs.|
+|[Open unit](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/9031-d140-14-0-1-1200x800.webp)|Board and display ribbons visible inside the case.|
+|[Component side](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/65fb-d140-15-0-1-1200x800.webp) and [reverse](https://bazadampov.ru/image/cache/webp/cache/1-1000/229/additional/ea60-d140-21-0-1-1200x800.webp)|Board layout visible. Chip markings are insufficient to independently confirm the parts list.|
+
+### Reported parts for the comparison model only
+
+[ServisNavi](https://servisnavi.ru/lg-mobis.html) lists LAN6120EKJF variants
+D4781WK and D4785WK and LAN6000EKJF with a common LAN7727AUPD MAIN VER1.0.
+The D140 catalogue lists the same identifiers. The sources may share data.
+
+|Function|Comparison lead|Limit|
+|---|---|---|
+|Processor|Telechips TCC8931|No target CPU or architecture confirmation.|
+|MCU|R7F701D333|No identification of the external CAN transceiver.|
+|Storage|JY001 / [Micron MTFC4GACAJCN-4M IT](https://www.digikey.com/en/products/detail/arcotek/MTFC4GACAJCN-4M-IT/24636249), 4 GB eMMC|Storage, not RAM. Target memory unknown.|
+|Audio|[NXP SAF7751 family](https://www.digikey.com/en/products/detail/nxp-usa-inc/SAF7751HV-N205ZK/10238139), audio DSP|Does not establish a separate S/PDIF transmitter or D4300 control.|
+|OS|Android 4.2.2 according to D140|Russian JF_17MY software. Do not assign to JF_PHEV.EUR.|
+
+The CAN interface IC, camera decoder, power ICs, RAM and digital output stage
+remain unidentified on A97. Shared enclosure, Bluetooth ID or connector geometry
+cannot validate wiring. For an aftermarket replacement, stronger evidence would
+be a tested A97 and D4300 harness with documented camera and standby behaviour.
+The spare can remain in storage.
+
+### Offline cross-check
+
+Run `python3 -I -B analysis/evidence/board_ids.py PACKAGE_ROOT` to search the
+manifest, CAVNEU_K/upgrade.lgk and BIN recursively for twelve candidate strings
+in ASCII and both UTF-16 byte orders, ignoring ASCII case. WSL2 read 167 files
+(1,377,297,465 bytes) and found zero literal matches. The scanner passed 180
+synthetic tests varying token, encoding and block size. This is a raw-byte check.
+It cannot exclude names inside packed or encoded content or identify the actual PCB.
