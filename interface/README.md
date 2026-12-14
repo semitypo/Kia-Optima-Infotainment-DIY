@@ -43,12 +43,52 @@ of digital audio at the output. Neither alone establishes amplifier readiness.
 Leave `digital` and `amplifier` unknown without separate evidence. A USB volume
 report cannot establish the D4300 volume. No part has been selected or ordered.
 
+## Analogue source option for the bench
+
+The [Maestro RR installation guide, Optima NAV + AMP 3.0, PDF p. 116](https://images.idatalink.com/corporate/Content/Manuals/RR-HK1/HK1-RR-AS-%28RR-HK2%29-EN_20231206.pdf#page=116)
+and [NAV + AMP 4.0, PDF p. 123](https://images.idatalink.com/corporate/Content/Manuals/RR-HK1/HK1-RR-AS-%28RR-HK2%29-EN_20231206.pdf#page=123) both describe front RCA audio
+feeding an rSPDIF1 at 48 kHz. This is a useful test rate for a prototype.
+The numbers 3.0 and 4.0 identify applications in that guide. Neither identifies
+our European Compact Gen5 unit. The [Optima Hybrid AR guide, pp. 89–91](https://images.idatalink.com/corporate/Content/Manuals/AR-HK/ADS-AR-HK3-AUD-IG-EN_20230628.pdf#page=89)
+also describes copper S/PDIF and analogue/digital switching on the amplifier
+replacement side. Its speaker chart includes rear surround channels, a reason
+to avoid transferring its layout to the Finnish wagon.
+
+If USB routing misses a source, one alternative to evaluate is the receiver's
+stereo line output. Check that media, calls, prompts and Android Auto all
+reach it. Verify independently how the receiver handles mute and gain. Two
+stereo channels alone cannot carry independent front/rear levels. Whether
+the original amplifier could apply its own fader remains an open question.
+
+**Component feasibility on paper.** A [TI PCM1808 ADC, pp. 4, 14 and 16](https://www.ti.com/lit/ds/symlink/pcm1808.pdf)
+and a [TI DIT4192 transmitter, pp. 5–8](https://www.ti.com/lit/ds/symlink/dit4192.pdf)
+have a common serial audio format. The following timing is a proposed test,
+independent of the Kia wiring.
+
+|Parameter|Proposed bench value|
+|---|---|
+|Serial data|Stereo 24-bit I²S between the chips, with the ADC supplying bit and frame clocks and the transmitter receiving them|
+|Frame clock|48 kHz|
+|Bit clock|64 × 48 kHz = 3.072 MHz|
+|Shared master clock|256 × 48 kHz = 12.288 MHz|
+|ADC full scale|3 V peak-to-peak at 5 V analogue supply, about 1.06 V RMS for a sine wave|
+
+For example, a 2 V RMS sine source would produce 5.66 V peak-to-peak. It
+would exceed the ADC's nominal range by about 5.5 dB before any headroom.
+Require known line levels and suitable input conditioning. The rSPDIF1 gain
+switch settings do not specify PCM1808 input limits.
+
+The DIT4192 has a differential driver. Its existence cannot establish the
+D4300 input type, voltage, impedance, isolation, word length or channel status.
+No direct connection is proposed. This comparison does not address amplifier
+wake, control or warning sounds. No cost or automotive qualification is assumed.
+
 ## Comparing a saved amplifier log
 
 Open **Vahvistimen lokivertailu / Amplifier log comparison** and choose
 **Näytä kuvitteellinen esimerkki / Show synthetic example**. The demonstration
-shows an invented maximum of 45, a setting of 7, a request for 8 and a later
-setting of 8. This illustrates the comparison only. The example leaves pasted
+shows an invented maximum of 45, a setting of 7, a request for 8, a display
+level of 8 and a later setting of 8. This illustrates the comparison only. The example leaves pasted
 text intact. **Vertaa lokia / Compare log** always analyses the text box.
 
 The reader accepts a subset of [can-utils](https://github.com/linux-can/can-utils)
@@ -79,11 +119,38 @@ All offsets are zero-based. The reader keeps the numerical values unscaled.
 |818–819|Amplifier to head unit|Mute code, byte 0 bits 1–0|
 |841–846|Amplifier to cluster and head unit|S/PDIF information, byte 1 bits 4–2|
 |765–766 and 806–807|Amplifier to head unit|Call and guidance levels in separate records, byte 0|
+|567–570|Head unit to cluster and HUD|Display level, byte 1 bits 7–2, and display mute code, byte 1 bits 1–0|
 
-The display field on lines 567–570 is addressed to the cluster and HUD.
-It is excluded because it cannot confirm the amplifier setting. Neither the
-mute code nor the S/PDIF code is interpreted as a Boolean. A coincident ID,
-a maximum of 45 or a matching pair alone cannot establish the profile.
+### Provenance and ambiguous identifiers
+
+[Upstream PR 63](https://github.com/commaai/opendbc/pull/63) introduced the
+[original Hyundai multimedia definition](https://github.com/commaai/opendbc/blob/ca352b3dc7e191c66063a4ec69a685f87bc8c700/hyundai_2015_mcan.dbc)
+on 2017-12-28 without a description identifying a test car. Its SHA-256
+matches the relocated 2024 file above. These two revisions count as one source.
+
+There is a concrete ambiguity. Both tables define an eight-byte frame at
+decimal 387 (0x183). The multimedia file calls it AMP_HU_PE_03. The
+[2015 C-CAN file, line 386](https://github.com/commaai/opendbc/blob/a40652d341ea3161a6a10001fa74284d9d650f8c/opendbc/dbc/hyundai_2015_ccan.dbc#L386)
+calls it REA11. Its raw file SHA-256 is
+`d7f822e3a8d220cfde83aec2ae4ed28ddbc44a38ff29bea2e12e3e321d73a607`.
+The [generic Hyundai/Kia definition, line 394](https://github.com/commaai/opendbc/blob/a40652d341ea3161a6a10001fa74284d9d650f8c/opendbc/dbc/hyundai_kia_generic.dbc#L394)
+also calls it REA11 (SHA-256
+`6eabe82bb0979caeb1e482d795f4c13e2153827cb29d50d9395632d4d8f74b73`).
+
+The reader withholds the entire 0x183 interpretation unless at least one
+other valid, supported amplifier-related identifier occurs in the same log.
+It counts withheld rows separately from matches and skipped rows. The display
+frame 0x197 cannot satisfy that condition. Even with more identifiers the
+reader warns about this overlap. One additional identifier is a screening
+rule only. It cannot prove the bus, sender, amplifier or signal mapping.
+
+The [HyundaiCan receiver code](https://github.com/joshpatten/HyundaiCan/blob/main/receive.py)
+uses HU_VolumeStatus and HU_MuteStatus. This is evidence for tracking a
+display value separately. The test bench reports the candidate display level,
+the head unit request and the amplifier setting independently. Their values
+can differ. The reader never treats a matching display level as amplifier
+acknowledgement or a raw mute or S/PDIF code as proof of sound.
+
 The [HyundaiCan project](https://github.com/joshpatten/HyundaiCan) describes
 fixed-level S/PDIF and separate volume control on a **2015 Genesis Lexicon**
 system. This supports investigating that architecture on the Kia, with no

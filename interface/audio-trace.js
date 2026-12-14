@@ -5,6 +5,7 @@ const AudioTrace = (() => {
   // Byte indices are zero-based. Single-byte Motorola fields use the low bit
   // of the field as the shift. Preserve raw codes, including reserved values.
   const layout = new Map([
+    [0x197, [['displayLevel', 1, 2, 63], ['displayMute', 1, 0, 3]]],
     [0x00f, [['requested', 0]]],
     [0x183, [['reported', 0], ['balance', 1], ['fade', 2]]],
     [0x085, [['maximum', 0]]],
@@ -16,9 +17,13 @@ const AudioTrace = (() => {
 
   function inspect(text) {
     if (typeof text !== 'string' || text.length > 1048576) return {error:'sizeError'};
+    // The same eight-byte ID is REA11 in hyundai_2015_ccan. Check the
+    // whole recording before labelling anything from it as audio.
+    const records = [];
+    let hasAmpContext = false;
     const fields = {};
     const changes = [];
-    let matched = 0, skipped = 0, channel, previousTime, omitted = 0;
+    let skipped = 0, channel, previousTime, omitted = 0, sharedFrames = 0;
     for (const raw of text.split('\n')) {
       const row = raw.trim();
       if (!row) continue;
@@ -27,15 +32,23 @@ const AudioTrace = (() => {
       const [,stamp,bus,id,hex] = parts;
       if (channel !== undefined && channel !== bus) return {error:'mixedBus'};
       channel = bus;
-      const signals = layout.get(parseInt(id,16));
-      if (!signals) { skipped++; continue; }
+      const code = parseInt(id,16);
+      if (!layout.has(code)) { skipped++; continue; }
       // Compare integer microseconds to avoid rounding on epoch timestamps.
       const [seconds, fraction] = stamp.split('.');
       const time = BigInt(seconds)*1000000n + BigInt(fraction.padEnd(6,'0'));
       if (previousTime !== undefined && time < previousTime) return {error:'outOfOrder'};
       previousTime = time;
-      matched++;
-      for (const [name,byte,shift=0,mask=255] of signals) {
+      records.push({stamp,code,hex});
+      if (code === 0x183) sharedFrames++;
+      else if (code !== 0x197) hasAmpContext = true;
+    }
+
+    const withheld = hasAmpContext ? 0 : sharedFrames;
+    const matched = records.length - withheld;
+    for (const {stamp,code,hex} of records) {
+      if (code === 0x183 && withheld) continue;
+      for (const [name,byte,shift=0,mask=255] of layout.get(code)) {
         const value = (parseInt(hex.slice(byte*2,byte*2+2),16) >> shift) & mask;
         const field = fields[name] ??= {count:0, first:value, last:value, changes:0};
         if (!field.count || field.last !== value) {
@@ -47,7 +60,7 @@ const AudioTrace = (() => {
         field.last = value;
       }
     }
-    return {matched, skipped, fields, changes, omitted};
+    return {matched, skipped, withheld, sharedFrames, fields, changes, omitted};
   }
 
   return {inspect};

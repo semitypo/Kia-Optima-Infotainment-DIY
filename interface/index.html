@@ -91,6 +91,10 @@ const messages = {
   outOfOrder: ["Osumat eivät ole aikajärjestyksessä.", "Matching records are out of chronological order."],
   hit: ["Osumia", "Matching frames"],
   skipped: ["Ohitettuja rivejä", "Skipped lines"],
+  displayLevel: ["Mittaristolle lähetetty taso", "Level sent to cluster"],
+  displayMute: ["Mittaristolle lähetetty mykistyskoodi", "Mute code sent to cluster"],
+  ambiguous: ["Tulkinta jätetty pois. Myös C-CAN käyttää tunnistetta 0x183. Muut vahvistimeen viittaavat tunnisteet puuttuvat. Rivejä", "Interpretation withheld. C-CAN also uses 0x183. No other amplifier-related identifiers found. Rows"],
+  caution: ["Myös C-CAN käyttää tunnistetta 0x183. Tarkista lokin alkuperä ennen tulkintaa.", "C-CAN also uses 0x183. Verify the source of the log before interpreting it."],
   noHit: ["Ei sopivia rivejä. Tarkista muoto ja kanava.", "No matches. Check the format and channel."],
   summary: ["Raaka-arvot · ensimmäinen → viimeinen · muutokset / näytteet", "Raw values · first → last · changes / samples"],
   timeline: ["Ensihavainnot ja muutokset aikajärjestyksessä", "First observations and changes in time order"],
@@ -214,6 +218,7 @@ const exampleLog = [
   '(0.000001) bench 085#2D00000000000000',
   '(0.100001) bench 183#0700000000000000',
   '(0.200001) bench 00F#0800000000000000',
+  '(0.250001) bench 197#0020000000000000',
   '(0.300001) bench 183#0800000000000000'
 ].join('\n');
 let comparison = null;
@@ -221,12 +226,14 @@ let example = false;
 function renderTrace() {
   const output = el('comparison');
   if (!comparison) { output.textContent = ''; return; }
-  const {error,matched,skipped,fields,changes,omitted} = comparison;
+  const {error,matched,skipped,withheld,sharedFrames,fields,changes,omitted} = comparison;
   if (error) { output.textContent = t(error); return; }
   const lines = [t(example ? 'sampleLabel' : 'userLabel'),
     t('hit')+' '+matched+' · '+t('skipped')+' '+skipped];
-  if (!matched) lines.push(t('noHit'));
-  else {
+  if (withheld) lines.push(t('ambiguous')+' '+withheld);
+  else if (sharedFrames) lines.push(t('caution'));
+  if (!matched && !withheld) lines.push(t('noHit'));
+  if (matched) {
     lines.push('', t('summary'));
     for (const [name,field] of Object.entries(fields)) {
       lines.push(t(name)+'  '+field.first+' → '+field.last+'  ·  '+field.changes+' / '+field.count);

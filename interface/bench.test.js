@@ -103,12 +103,16 @@ test('trace comparisons are bilingual, ephemeral and independent of simulation',
   assert.match(output.textContent,/Vahvistimen asetus  7 → 8/);
   switchTo('en');
   assert.match(output.textContent,/Synthetic example/);
+  assert.match(output.textContent,/Level sent to cluster  8 → 8/);
+  assert.match(output.textContent,/C-CAN also uses 0x183/);
   byId('compare').onclick();
   assert.match(output.textContent,/Pasted log/);
-  assert.match(output.textContent,/Amplifier setting  5 → 5/);
+  assert.match(output.textContent,/Interpretation withheld/);
+  assert.doesNotMatch(output.textContent,/Amplifier setting/);
   assert.doesNotMatch(output.textContent,/Head unit request/);
   switchTo('fi');
   assert.match(output.textContent,/Liitetty loki/);
+  assert.match(output.textContent,/Tulkinta jätetty pois/);
   log.value='invalid';
   log.oninput();
   assert.equal(output.textContent,'');

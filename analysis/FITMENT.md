@@ -69,6 +69,22 @@ Do not promise a new receiver will fix an upstream video or USB fault.
 |[InCarTec 23-235](https://incartec.co.uk/product/Hyundai-and-Kia-Amplifier-Retention-Interface-2012-onwards-23-235)|Optima fitment listed for TF 2010-15.|Exclude from JF shortlist.|
 |[Hyundai/Kia amplifier manager](https://github.com/baralgin1003/Hyundai_kia_amplifier_manager)|Open-source example requiring external hardware.|Generic Optima mention only. No D4300 verification. No code run or bus traffic generated.|
 
+## Additional amplifier interface checks
+
+- **Maestro RR and rSPDIF1.** Both Optima NAV + AMP sections use front RCA
+  inputs and a 48 kHz setting. The [bench notes](../interface/README.md#analogue-source-option-for-the-bench)
+  explain why this is a useful experiment. Neither section verifies our LG,
+  amplifier, Android receiver integration or European wagon harness.
+- **Maestro AR and aHK3.** The [Hybrid guide, PDF pp. 89–91](https://images.idatalink.com/corporate/Content/Manuals/AR-HK/ADS-AR-HK3-AUD-IG-EN_20230628.pdf#page=89)
+  is for installing an aftermarket amplifier. Its table includes left and right
+  surround outputs. The regional speaker difference above matters here. Do not
+  copy the chart into the wagon wiring plan.
+- **Axxess.** [Metra's AXSP-HK](https://www.metraonline.com/product/AXSP-HK)
+  requires a companion radio interface. The [AXDIS-HK3 application table, p. 2](https://metra-static.s3.amazonaws.com/documents/INSTAXDIS-HK3_web.pdf#page=2)
+  lists a 2019 Optima with manual climate control. The [AXDIS-HK4 installation guide, p. 1](https://metra-static.s3.amazonaws.com/documents/INSTAXDIS-HK4.pdf)
+  lists Tucson and Sorento. These documents provide no fitment evidence for
+  the 2018 Optima PHEV wagon.
+
 ## Minimum evidence for a purchase
 
 1. A single supported hardware set with receiver model, RAM and storage, harness

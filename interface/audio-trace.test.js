@@ -37,7 +37,7 @@ test('isolate raw Motorola subfields from adjacent bits', () => {
 test('skip invalid lengths, nonstandard identifiers, unrelated frames and CAN FD', () => {
   const result=inspect(['183#1111111111111111','(1.1) bus 183#0102',
     '(1.1) bus 00000183#0100000000000000','(1.2) bus 183##01111111111111111',
-    '(1.2) bus 197#AA11000000000000','(1.3) bus 183#ZZ11111111111111',''].join('\n'));
+    '(1.2) bus 198#AA11000000000000','(1.3) bus 183#ZZ11111111111111',''].join('\n'));
   assert.equal(result.skipped,6);
   assert.equal(result.matched,0);
   assert.deepEqual(result.fields,{});
@@ -56,4 +56,39 @@ test('the timeline is bounded and totals still include every record', () => {
   assert.equal(result.changes.length,50);
   assert.equal(result.omitted,30);
   assert.equal(result.fields.maximum.last,79);
+});
+
+test('0x183 alone has another possible meaning, even with display and unrelated records', () => {
+  const ambiguous='(1.0) a 183#0500010000000000\n(1.1) a 183#0600010000000000';
+  const alone=inspect(ambiguous);
+  assert.equal(alone.withheld,2);
+  assert.equal(alone.matched,0);
+  assert.deepEqual(alone.changes,[]);
+  assert.deepEqual(alone.fields,{});
+  const display=inspect(ambiguous+'\n(1.2) a 197#0018000000000000\n(1.3) a 198#0000000000000000\n(1.4) a 085#FF');
+  assert.equal(display.withheld,2);
+  assert.equal(display.matched,1);
+  assert.equal(display.skipped,2);
+  assert.equal(display.fields.displayLevel.last,6);
+  assert.equal(display.fields.reported,undefined);
+  assert.equal(display.changes.length,2);
+  const supported=inspect(ambiguous+'\n(1.2) a 085#2D00000000000000');
+  assert.equal(supported.withheld,0);
+  assert.equal(supported.sharedFrames,2);
+  assert.equal(supported.fields.reported.first,5);
+  assert.equal(supported.fields.reported.last,6);
+});
+
+test('cluster level and mute remain independent of requests and amplifier feedback', () => {
+  for (let b=0;b<256;b++) {
+    const row='(0.0) test 197#FF'+b.toString(16).padStart(2,'0')+'FFFFFFFFFFFF';
+    const {fields}=inspect(row);
+    assert.equal(fields.displayLevel.last,Math.floor(b/4));
+    assert.equal(fields.displayMute.last,b%4);
+    assert.equal(fields.reported,undefined);
+    assert.equal(fields.requested,undefined);
+    assert.equal(fields.muteCode,undefined);
+  }
+  const split=inspect('(0.0) a 00F#0800000000000000\n(0.1) a 197#0025000000000000\n(0.2) a 183#0700000000000000');
+  assert.deepEqual(['requested','displayLevel','reported'].map(k=>split.fields[k].last),[8,9,7]);
 });
